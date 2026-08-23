@@ -36,9 +36,10 @@ public class AttendanceService {
                     "Attendance already marked for this date");
         }
 
-        Attendance attendance = attendanceMapper.toEntity(dto);
-
+        Attendance attendance = new Attendance();
         attendance.setEnrollment(enrollment);
+        attendance.setAttendanceDate(dto.getAttendanceDate());
+        attendance.setStatus(dto.getStatus());
 
         Attendance savedAttendance =
                 attendanceRepository.save(attendance);
