@@ -2,7 +2,6 @@ package com.smartattendance.backend.Entity;
 
 import jakarta.persistence.*;
 import lombok.*;
-import org.springframework.data.annotation.Id;
 
 @Entity
 @Table(name = "users")
@@ -13,9 +12,13 @@ import org.springframework.data.annotation.Id;
 @Builder
 public class User {
 
+    private Integer id;
+
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
-    private Integer id;
+    public Integer getId() {
+        return id;
+    }
 
     @Column(nullable = false, unique = true)
     private String username;
@@ -29,4 +32,5 @@ public class User {
     @Enumerated(EnumType.STRING)
     @Column(nullable = false)
     private UserRole role;
+
 }

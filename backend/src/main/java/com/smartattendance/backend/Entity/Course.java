@@ -24,4 +24,7 @@ public class Course {
 
     private Integer duration;
 
+    @ManyToOne
+    @JoinColumn(name = "department_id", nullable = true)
+    private Department department;
 }
