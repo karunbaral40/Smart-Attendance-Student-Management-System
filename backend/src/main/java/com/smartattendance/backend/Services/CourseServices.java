@@ -3,7 +3,8 @@ package com.smartattendance.backend.Services;
 import com.smartattendance.backend.Dto.CourseRequestDto;
 import com.smartattendance.backend.Dto.CourseResponseDto;
 import com.smartattendance.backend.Entity.Course;
-import com.smartattendance.backend.Exception.ResourceNotFoundException;
+import com.smartattendance.backend.Exception.CourseNotFoundException;
+import com.smartattendance.backend.Exception.DuplicateResourceException;
 import com.smartattendance.backend.Repositery.CourseRepo;
 import com.smartattendance.backend.mapper.CourseMapper;
 import org.springframework.stereotype.Service;
@@ -22,7 +23,7 @@ public class CourseServices {
 
     public CourseResponseDto getCourseById(Integer id) {
         Course course = courseRepo.findById(id)
-                .orElseThrow(() -> new ResourceNotFoundException("Course not found with id: " + id));
+                .orElseThrow(() -> new CourseNotFoundException("Course not found with id: " + id));
         return courseMapper.toDto(course);
     }
 
@@ -33,6 +34,10 @@ public class CourseServices {
     }
 
     public CourseResponseDto createCourse(CourseRequestDto courseRequestDto) {
+        if (courseRepo.existsByCode(courseRequestDto.getCode())) {
+            throw new DuplicateResourceException("Course code already exists: " + courseRequestDto.getCode());
+        }
+
         Course course = courseMapper.toEntity(courseRequestDto);
         Course savedCourse = courseRepo.save(course);
         return courseMapper.toDto(savedCourse);
@@ -40,7 +45,7 @@ public class CourseServices {
 
     public CourseResponseDto updateCourse(Integer id, CourseRequestDto courseRequestDto) {
         Course existingCourse = courseRepo.findById(id)
-                .orElseThrow(() -> new ResourceNotFoundException("Course not found with id: " + id));
+                .orElseThrow(() -> new CourseNotFoundException("Course not found with id: " + id));
 
         existingCourse.setCode(courseRequestDto.getCode());
         existingCourse.setName(courseRequestDto.getName());
@@ -53,7 +58,7 @@ public class CourseServices {
 
     public void deleteCourse(Integer id) {
         Course course = courseRepo.findById(id)
-                .orElseThrow(() -> new ResourceNotFoundException("Course not found with id: " + id));
+                .orElseThrow(() -> new CourseNotFoundException("Course not found with id: " + id));
         courseRepo.delete(course);
     }
 }

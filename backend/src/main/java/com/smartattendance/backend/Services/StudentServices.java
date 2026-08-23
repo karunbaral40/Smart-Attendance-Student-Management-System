@@ -1,8 +1,10 @@
 package com.smartattendance.backend.Services;
 
+import com.smartattendance.backend.Dto.StudentRequestDto;
 import com.smartattendance.backend.Dto.StudentResponseDto;
 import com.smartattendance.backend.Entity.Student;
-import com.smartattendance.backend.Exception.ResourceNotFoundException;
+import com.smartattendance.backend.Exception.DuplicateResourceException;
+import com.smartattendance.backend.Exception.StudentNotFoundException;
 import com.smartattendance.backend.Repositery.StudentRepo;
 import com.smartattendance.backend.mapper.StudentMapper;
 import org.springframework.stereotype.Service;
@@ -21,7 +23,7 @@ public class StudentServices {
 
     public StudentResponseDto getStudentById(Integer id) {
         Student student = studentRepository.findById(id)
-                .orElseThrow(() -> new ResourceNotFoundException("Student not found with id: " + id));
+                .orElseThrow(() -> new StudentNotFoundException("Student not found with id: " + id));
         return studentMapper.toDto(student);
     }
 
@@ -32,20 +34,27 @@ public class StudentServices {
                 .toList();
     }
 
-    public StudentResponseDto createStudent(StudentResponseDto studentResponseDto) {
-        Student student = studentMapper.toEntity(studentResponseDto);
+    public StudentResponseDto createStudent(StudentRequestDto studentRequestDto) {
+        if (studentRepository.existsByEmail(studentRequestDto.getEmail())) {
+            throw new DuplicateResourceException("Email already exists: " + studentRequestDto.getEmail());
+        }
+        if (studentRepository.existsByPhoneNumber(studentRequestDto.getPhoneNumber())) {
+            throw new DuplicateResourceException("Phone number already exists: " + studentRequestDto.getPhoneNumber());
+        }
+
+        Student student = studentMapper.toEntity(studentRequestDto);
         Student savedStudent = studentRepository.save(student);
         return studentMapper.toDto(savedStudent);
     }
 
-    public StudentResponseDto updateStudent(Integer id, StudentResponseDto studentResponseDto) {
+    public StudentResponseDto updateStudent(Integer id, StudentRequestDto studentRequestDto) {
         Student existingStudent = studentRepository.findById(id)
-                .orElseThrow(() -> new ResourceNotFoundException("Student not found with id: " + id));
+                .orElseThrow(() -> new StudentNotFoundException("Student not found with id: " + id));
 
-        existingStudent.setName(studentResponseDto.getName());
-        existingStudent.setEmail(studentResponseDto.getEmail());
-        existingStudent.setPhoneNumber(studentResponseDto.getPhoneNumber());
-        existingStudent.setAddress(studentResponseDto.getAddress());
+        existingStudent.setName(studentRequestDto.getName());
+        existingStudent.setEmail(studentRequestDto.getEmail());
+        existingStudent.setPhoneNumber(studentRequestDto.getPhoneNumber());
+        existingStudent.setAddress(studentRequestDto.getAddress());
 
         Student updatedStudent = studentRepository.save(existingStudent);
         return studentMapper.toDto(updatedStudent);
@@ -53,7 +62,7 @@ public class StudentServices {
 
     public void deleteStudent(Integer id) {
         Student student = studentRepository.findById(id)
-                .orElseThrow(() -> new ResourceNotFoundException("Student not found with id: " + id));
+                .orElseThrow(() -> new StudentNotFoundException("Student not found with id: " + id));
         studentRepository.delete(student);
     }
 }

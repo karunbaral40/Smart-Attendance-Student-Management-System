@@ -1,12 +1,13 @@
 package com.smartattendance.backend.mapper;
 
+import com.smartattendance.backend.Dto.StudentRequestDto;
 import com.smartattendance.backend.Dto.StudentResponseDto;
 import com.smartattendance.backend.Entity.Student;
 import org.springframework.stereotype.Component;
 
 @Component
 public class StudentMapper {
-    public Student toEntity(StudentResponseDto dto) {
+    public Student toEntity(StudentRequestDto dto) {
         Student student = new Student();
         student.setId(dto.getId());
         student.setName(dto.getName());

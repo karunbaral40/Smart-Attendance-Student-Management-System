@@ -4,6 +4,9 @@ import com.smartattendance.backend.Dto.AttendanceRequestDto;
 import com.smartattendance.backend.Dto.AttendanceResponseDto;
 import com.smartattendance.backend.Entity.Attendance;
 import com.smartattendance.backend.Entity.Enrollment;
+import com.smartattendance.backend.Exception.AttendanceNotFoundException;
+import com.smartattendance.backend.Exception.DuplicateResourceException;
+import com.smartattendance.backend.Exception.EnrollmentNotFoundException;
 import com.smartattendance.backend.Repositery.AttendanceRepository;
 import com.smartattendance.backend.Repositery.EnrollmentRepo;
 import com.smartattendance.backend.mapper.AttendanceMapper;
@@ -20,35 +23,21 @@ public class AttendanceService {
     private final EnrollmentRepo enrollmentRepository;
     private final AttendanceMapper attendanceMapper;
 
-    public AttendanceResponseDto createAttendance(
-            AttendanceRequestDto dto) {
+    public AttendanceResponseDto createAttendance(AttendanceRequestDto dto) {
+        Enrollment enrollment = enrollmentRepository.findById(dto.getEnrollmentId())
+                .orElseThrow(() -> new EnrollmentNotFoundException("Enrollment not found with id: " + dto.getEnrollmentId()));
 
-        Enrollment enrollment = enrollmentRepository
-                .findById(dto.getEnrollmentId())
-                .orElseThrow(() ->
-                        new RuntimeException("Enrollment not found"));
-
-        if (attendanceRepository.existsByEnrollmentAndAttendanceDate(
-                enrollment,
-                dto.getAttendanceDate())) {
-
-            throw new RuntimeException(
-                    "Attendance already marked for this date");
+        if (attendanceRepository.existsByEnrollmentAndAttendanceDate(enrollment, dto.getAttendanceDate())) {
+            throw new DuplicateResourceException("Attendance already marked for this enrollment on date: " + dto.getAttendanceDate());
         }
 
-        Attendance attendance = new Attendance();
-        attendance.setEnrollment(enrollment);
-        attendance.setAttendanceDate(dto.getAttendanceDate());
-        attendance.setStatus(dto.getStatus());
-
-        Attendance savedAttendance =
-                attendanceRepository.save(attendance);
+        Attendance attendance = attendanceMapper.toEntity(dto, enrollment);
+        Attendance savedAttendance = attendanceRepository.save(attendance);
 
         return attendanceMapper.toDto(savedAttendance);
     }
 
     public List<AttendanceResponseDto> getAllAttendance() {
-
         return attendanceRepository.findAll()
                 .stream()
                 .map(attendanceMapper::toDto)
@@ -56,51 +45,35 @@ public class AttendanceService {
     }
 
     public AttendanceResponseDto getAttendanceById(Integer id) {
-
-        return attendanceRepository.findById(id)
-                .map(attendanceMapper::toDto)
-                .orElse(null);
+        Attendance attendance = attendanceRepository.findById(id)
+                .orElseThrow(() -> new AttendanceNotFoundException("Attendance not found with id: " + id));
+        return attendanceMapper.toDto(attendance);
     }
 
-    public List<AttendanceResponseDto> getAttendanceByEnrollment(
-            Integer enrollmentId) {
+    public List<AttendanceResponseDto> getAttendanceByEnrollment(Integer enrollmentId) {
+        Enrollment enrollment = enrollmentRepository.findById(enrollmentId)
+                .orElseThrow(() -> new EnrollmentNotFoundException("Enrollment not found with id: " + enrollmentId));
 
-        Enrollment enrollment = enrollmentRepository
-                .findById(enrollmentId)
-                .orElseThrow(() ->
-                        new RuntimeException("Enrollment not found"));
-
-        return attendanceRepository
-                .findByEnrollment(enrollment)
+        return attendanceRepository.findByEnrollment(enrollment)
                 .stream()
                 .map(attendanceMapper::toDto)
                 .toList();
     }
 
-    public AttendanceResponseDto updateAttendance(
-            Integer id,
-            AttendanceRequestDto dto) {
-
-        Attendance attendance = attendanceRepository
-                .findById(id)
-                .orElseThrow(() ->
-                        new RuntimeException("Attendance not found"));
+    public AttendanceResponseDto updateAttendance(Integer id, AttendanceRequestDto dto) {
+        Attendance attendance = attendanceRepository.findById(id)
+                .orElseThrow(() -> new AttendanceNotFoundException("Attendance not found with id: " + id));
 
         attendance.setAttendanceDate(dto.getAttendanceDate());
         attendance.setStatus(dto.getStatus());
 
-        Attendance updated =
-                attendanceRepository.save(attendance);
-
+        Attendance updated = attendanceRepository.save(attendance);
         return attendanceMapper.toDto(updated);
     }
 
     public void deleteAttendance(Integer id) {
-
-        if (!attendanceRepository.existsById(id)) {
-            throw new RuntimeException("Attendance not found");
-        }
-
-        attendanceRepository.deleteById(id);
+        Attendance attendance = attendanceRepository.findById(id)
+                .orElseThrow(() -> new AttendanceNotFoundException("Attendance not found with id: " + id));
+        attendanceRepository.delete(attendance);
     }
 }
