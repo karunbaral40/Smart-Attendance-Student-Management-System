@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Login - Smart Attendance System</title>
+    <!-- CSS -->
+    <link rel="stylesheet" href="css/style.css">
+    <link rel="stylesheet" href="css/login.css">
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+</head>
+<body>
+
+    <div class="login-container">
+        <div class="login-card">
+            <div class="logo-container">
+                <i data-lucide="graduation-cap" class="logo-icon"></i>
+                <h1 class="login-title">Smart Attendance</h1>
+                <p class="login-subtitle">Sign in to your account</p>
+            </div>
+
+            <div id="error-container" style="display: none;"></div>
+
+            <form id="loginForm" class="login-form">
+                <div class="form-group">
+                    <label for="usernameOrEmail" class="form-label">Username or Email</label>
+                    <input type="text" id="usernameOrEmail" class="form-control" placeholder="Enter username or email" required>
+                </div>
+
+                <div class="form-group">
+                    <label for="password" class="form-label">Password</label>
+                    <div class="password-input-group">
+                        <input type="password" id="password" class="form-control" placeholder="Enter password" required>
+                        <button type="button" class="toggle-password" id="togglePassword">
+                            <i data-lucide="eye"></i>
+                        </button>
+                    </div>
+                </div>
+
+                <button type="submit" class="btn btn-primary btn-block" id="loginBtn">
+                    Sign In
+                </button>
+            </form>
+        </div>
+    </div>
+
+    <!-- Scripts -->
+    <script src="js/config.js"></script>
+    <script src="js/api.js"></script>
+    <script src="js/auth.js"></script>
+    <script src="js/ui.js"></script>
+    <script>
+        lucide.createIcons();
+
+        // Redirect if already logged in
+        if (Auth.isAuthenticated()) {
+            window.location.href = 'dashboard.html';
+        }
+
+        // Toggle password visibility
+        const togglePassword = document.getElementById('togglePassword');
+        const passwordInput = document.getElementById('password');
+        
+        togglePassword.addEventListener('click', () => {
+            const type = passwordInput.getAttribute('type') === 'password' ? 'text' : 'password';
+            passwordInput.setAttribute('type', type);
+            
+            const icon = togglePassword.querySelector('i');
+            icon.setAttribute('data-lucide', type === 'password' ? 'eye' : 'eye-off');
+            lucide.createIcons();
+        });
+
+        // Form Submission
+        document.getElementById('loginForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            
+            const usernameOrEmail = document.getElementById('usernameOrEmail').value.trim();
+            const password = passwordInput.value;
+            
+            UI.clearError();
+            
+            if (!usernameOrEmail || !password) {
+                UI.showError('Please fill in all fields');
+                return;
+            }
+
+            UI.showLoading('loginBtn');
+            
+            try {
+                await Auth.login(usernameOrEmail, password);
+                window.location.href = 'dashboard.html';
+            } catch (error) {
+                UI.showError(error.message);
+            } finally {
+                UI.hideLoading('loginBtn');
+            }
+        });
+    </script>
+</body>
+</html>

@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dashboard - Smart Attendance System</title>
+    <!-- CSS -->
+    <link rel="stylesheet" href="css/style.css">
+    <link rel="stylesheet" href="css/dashboard.css">
+    <link rel="stylesheet" href="css/responsive.css">
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+</head>
+<body class="layout">
+
+    <!-- Sidebar -->
+    <aside class="sidebar" id="sidebar">
+        <div class="sidebar-header">
+            <i data-lucide="graduation-cap"></i>
+            <h2>Smart SAS</h2>
+        </div>
+        <nav class="sidebar-menu" id="sidebar-menu">
+            <!-- Populated by router.js -->
+        </nav>
+    </aside>
+
+    <!-- Main Content -->
+    <main class="main-wrapper" id="main-content">
+        <!-- Top Header -->
+        <header class="top-header">
+            <div class="header-left">
+                <button class="mobile-toggle" id="mobile-toggle">
+                    <i data-lucide="menu"></i>
+                </button>
+            </div>
+            <div class="header-right">
+                <div class="user-profile">
+                    <div class="user-avatar">
+                        <i data-lucide="user"></i>
+                    </div>
+                    <div class="user-info">
+                        <span class="user-name" id="header-user-name">Loading...</span>
+                        <span class="user-role" id="header-user-role">-</span>
+                    </div>
+                </div>
+                <button class="logout-btn" id="logout-btn" title="Logout">
+                    <i data-lucide="log-out"></i>
+                </button>
+            </div>
+        </header>
+
+        <!-- Page Content -->
+        <div class="page-content">
+            <div class="page-header">
+                <h1 class="page-title">Dashboard Overview</h1>
+            </div>
+
+            <!-- Error Container -->
+            <div id="error-container" style="display: none;"></div>
+
+            <!-- Dashboard Cards (Admin / Teacher specific, to be populated dynamically) -->
+            <div class="dashboard-cards" id="dashboard-stats">
+                <!-- Loaded via JS -->
+            </div>
+            
+            <div id="loading-indicator" style="display:none; padding: 2rem; text-align: center;">
+                <span class="loader"></span> Loading stats...
+            </div>
+        </div>
+    </main>
+
+    <!-- Scripts -->
+    <script src="js/config.js"></script>
+    <script src="js/api.js"></script>
+    <script src="js/auth.js"></script>
+    <script src="js/ui.js"></script>
+    <script src="js/router.js"></script>
+    <script src="js/dashboard.js"></script>
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            Router.init();
+            Dashboard.init();
+            
+            // Mobile Menu Toggle
+            const toggleBtn = document.getElementById('mobile-toggle');
+            const sidebar = document.getElementById('sidebar');
+            if(toggleBtn && sidebar) {
+                toggleBtn.addEventListener('click', () => {
+                    sidebar.classList.toggle('open');
+                });
+            }
+        });
+    </script>
+</body>
+</html>
