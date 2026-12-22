@@ -63,13 +63,7 @@ class Router {
         } else if (role === 'STUDENT') {
             menuHtml += `
                 <a href="profile.html" class="menu-item" data-page="profile.html">
-                    <i data-lucide="user"></i> My Profile
-                </a>
-                <a href="courses.html" class="menu-item" data-page="courses.html">
-                    <i data-lucide="book-open"></i> My Courses
-                </a>
-                <a href="attendance.html" class="menu-item" data-page="attendance.html">
-                    <i data-lucide="check-square"></i> My Attendance
+                    <i data-lucide="user"></i> My Attendance
                 </a>
             `;
         }

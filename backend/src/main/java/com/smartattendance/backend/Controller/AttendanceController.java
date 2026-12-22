@@ -32,13 +32,13 @@ public class AttendanceController {
     }
 
     @GetMapping("/{id}")
-    @PreAuthorize("hasAnyRole('ADMIN', 'TEACHER', 'STUDENT')")
+    @PreAuthorize("hasAnyRole('ADMIN', 'TEACHER')")
     public AttendanceResponseDto getAttendanceById(@PathVariable Integer id) {
         return attendanceService.getAttendanceById(id);
     }
 
     @GetMapping("/enrollment/{enrollmentId}")
-    @PreAuthorize("hasAnyRole('ADMIN', 'TEACHER', 'STUDENT')")
+    @PreAuthorize("hasAnyRole('ADMIN', 'TEACHER')")
     public List<AttendanceResponseDto> getAttendanceByEnrollment(@PathVariable Integer enrollmentId) {
         return attendanceService.getAttendanceByEnrollment(enrollmentId);
     }

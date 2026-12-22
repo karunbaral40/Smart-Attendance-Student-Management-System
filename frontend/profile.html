@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>My Attendance - Smart Attendance System</title>
+  <link rel="stylesheet" href="css/style.css">
+  <link rel="stylesheet" href="css/dashboard.css">
+  <link rel="stylesheet" href="css/responsive.css">
+  <script defer src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
+  <script defer src="js/config.js"></script>
+  <script defer src="js/api.js"></script>
+  <script defer src="js/auth.js"></script>
+  <script defer src="js/ui.js"></script>
+  <script defer src="js/router.js"></script>
+  <script defer src="js/profile.js"></script>
+</head>
+<body class="layout">
+  <aside class="sidebar" id="sidebar">
+    <div class="sidebar-header"><h2>Smart SAS</h2></div>
+    <nav class="sidebar-menu" id="sidebar-menu"></nav>
+  </aside>
+  <main class="main-wrapper">
+    <header class="top-header">
+      <div class="header-left"></div>
+      <div class="header-right">
+        <span id="header-user-name"></span>
+        <span id="header-user-role"></span>
+        <button class="logout-btn" id="logout-btn">Logout</button>
+      </div>
+    </header>
+    <div class="page-content">
+      <h1 class="page-title">My Attendance</h1>
+      <p id="summary">Loading...</p>
+      <div class="table-container">
+        <table>
+          <thead><tr><th>Date</th><th>Course</th><th>Status</th></tr></thead>
+          <tbody id="history"></tbody>
+        </table>
+      </div>
+    </div>
+  </main>
+</body>
+</html>
