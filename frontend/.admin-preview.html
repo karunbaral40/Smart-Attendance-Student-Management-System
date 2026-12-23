@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#102b50">
+  <title>Dashboard · Smart Attendance</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Inter:wght@400;500;600;700;800&family=Manrope:wght@500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/style.css">
+  <link rel="stylesheet" href="css/dashboard.css?v=admin-directory-20261222">
+  <link rel="stylesheet" href="css/responsive.css">
+  <link rel="stylesheet" href="css/admin-directory.css?v=admin-directory-20261222">
+  <script defer src="https://unpkg.com/lucide@latest"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+<body class="layout">
+  <aside class="sidebar" id="sidebar">
+    <a class="sidebar-header brand-lockup" href="dashboard.html"><span class="brand-mark"><i data-lucide="graduation-cap"></i></span><span><strong>Attendly</strong><small>ACADEMIC PORTAL</small></span></a>
+    <div class="sidebar-label">WORKSPACE</div>
+    <nav class="sidebar-menu" id="sidebar-menu" aria-label="Main navigation"></nav>
+    <div class="sidebar-foot"><span class="status-dot"></span><span>Connected to your institution</span></div>
+  </aside>
+  <main class="main-wrapper">
+    <header class="top-header">
+      <div class="header-left"><button class="mobile-toggle" id="mobile-toggle" aria-label="Open navigation"><i data-lucide="menu"></i></button><span class="breadcrumb" id="dashboard-breadcrumb">Workspace <b>/</b> Overview</span><div class="admin-header-title" id="admin-header-title" hidden><h1>Student Directory</h1><p>Admin Panel <span>•</span> Student &amp; Attendance Profile</p></div></div>
+      <div class="header-right"><div class="admin-header-tools" id="admin-header-tools" hidden><span class="academic-year">Academic Year: 2026-2027</span><label class="directory-search"><i data-lucide="search"></i><input id="directory-search" type="search" placeholder="Search students…" aria-label="Search students"></label><button class="btn btn-primary" id="add-directory-student"><i data-lucide="plus"></i> Add Student</button></div><div class="user-profile"><div class="user-avatar" id="user-avatar">U</div><div class="user-info"><span class="user-name" id="header-user-name">Loading</span><span class="user-role" id="header-user-role">-</span></div></div><button class="logout-btn" id="logout-btn" aria-label="Sign out" title="Sign out"><i data-lucide="log-out"></i></button></div>
+    </header>
+    <div class="page-content dashboard-page">
+      <section class="welcome-row"><div><div class="eyebrow" id="today-label">ACADEMIC OVERVIEW</div><h1 id="welcome-title">Welcome back</h1><p id="welcome-copy">Here’s what’s happening in your workspace.</p></div><a class="btn btn-primary" id="primary-action" href="attendance.html"><i data-lucide="clipboard-check"></i><span>Manage attendance</span></a></section>
+      <div id="error-container" class="dashboard-error" style="display:none"></div>
+      <div id="loading-indicator" class="loading-panel"><span class="loader"></span> Loading live data…</div>
+      <section class="dashboard-cards" id="dashboard-stats" aria-label="Summary statistics"></section>
+      <section class="dashboard-grid">
+        <article class="surface chart-panel" id="activity-panel"><div class="section-heading"><div><span class="eyebrow">ATTENDANCE</span><h2>Attendance activity</h2></div><span class="panel-note" id="activity-note">Based on recorded attendance</span></div><div class="chart-wrapper"><canvas id="attendanceChart" aria-label="Attendance activity chart"></canvas><div class="chart-empty" id="chart-empty" hidden>No attendance records available yet.</div></div><div class="chart-legend"><span><i class="legend-color present"></i>Present</span><span><i class="legend-color absent"></i>Absent</span><span><i class="legend-color late"></i>Late</span></div></article>
+        <article class="surface quick-panel"><div class="section-heading"><div><span class="eyebrow">SHORTCUTS</span><h2 id="shortcut-title">Quick access</h2></div></div><div class="quick-links" id="quick-links"></div></article>
+      </section>
+      <section class="surface attention-panel" id="low-attendance-section"><div class="section-heading"><div><span class="eyebrow">STUDENT SUPPORT</span><h2>Attendance follow-up</h2><p>Students below the selected attendance threshold.</p></div><a class="text-link" href="reports.html">View reports <i data-lucide="arrow-up-right"></i></a></div><div class="table-container"><table><thead><tr><th>Student</th><th>Course</th><th>Attendance</th></tr></thead><tbody id="low-attendance-tbody"></tbody></table></div><div class="empty-state" id="low-attendance-empty" hidden>No students are below the threshold.</div></section>
+
+      <section class="admin-directory" id="admin-directory" hidden>
+        <div class="directory-layout"><section class="surface student-list-panel"><div class="section-heading"><div><h2 id="directory-list-title">Students</h2><p id="directory-count">All registered students · Select to view profile</p></div></div><div id="directory-students" class="directory-students"></div><div class="directory-empty" id="directory-empty" hidden>No records match your search.</div></section>
+          <section class="surface selected-profile" id="selected-profile"><div class="profile-placeholder"><span><i data-lucide="contact-round"></i></span><h2>Select a student</h2><p>Choose someone from the directory to view their profile and attendance.</p></div></section>
+        </div>
+      </section>
+    </div>
+  </main>
+  <div class="modal-overlay" id="directory-student-modal" role="dialog" aria-modal="true" aria-labelledby="directory-modal-title"><div class="modal"><div class="modal-header"><h2 class="modal-title" id="directory-modal-title">Add student</h2><button class="close-btn" type="button" id="directory-modal-close" aria-label="Close"><i data-lucide="x"></i></button></div><form id="directory-student-form"><div class="modal-body"><div id="directory-modal-error" style="display:none"></div><input id="directory-student-id" type="hidden"><div class="form-group"><label class="form-label" for="directory-name">Full name</label><input class="form-control" id="directory-name" required minlength="2" maxlength="100"></div><div class="form-group"><label class="form-label" for="directory-dob">Date of birth</label><input class="form-control" id="directory-dob" type="date"></div><div class="form-group"><label class="form-label" for="directory-email">Email</label><input class="form-control" id="directory-email" type="email" required maxlength="120"></div><div class="form-group"><label class="form-label" for="directory-phone">Phone</label><input class="form-control" id="directory-phone" type="tel" pattern="[+]?[0-9]{10,15}" placeholder="10–15 digits" required></div><div class="form-group"><label class="form-label" for="directory-address">Address</label><input class="form-control" id="directory-address" maxlength="255"></div></div><div class="modal-footer"><button class="btn btn-secondary" type="button" id="directory-modal-cancel">Cancel</button><button class="btn btn-primary" id="directory-student-save" type="submit">Save student</button></div></form></div></div>
+  <div class="modal-overlay" id="directory-history-modal" role="dialog" aria-modal="true" aria-labelledby="directory-history-title"><div class="modal directory-history-dialog"><div class="modal-header"><h2 class="modal-title" id="directory-history-title">Attendance history</h2><button class="close-btn" type="button" id="directory-history-close" aria-label="Close"><i data-lucide="x"></i></button></div><div class="modal-body"><div id="directory-history-content"></div></div><div class="modal-footer"><button class="btn btn-secondary" type="button" id="directory-history-dismiss">Close</button></div></div></div>
+  <div class="modal-overlay" id="directory-teacher-modal" role="dialog" aria-modal="true" aria-labelledby="directory-teacher-modal-title"><div class="modal"><div class="modal-header"><h2 class="modal-title" id="directory-teacher-modal-title">Add teacher</h2><button class="close-btn" type="button" id="directory-teacher-close" aria-label="Close"><i data-lucide="x"></i></button></div><form id="directory-teacher-form"><div class="modal-body"><div id="directory-teacher-error" style="display:none"></div><div class="form-group"><label class="form-label" for="teacher-full-name">Full name</label><input class="form-control" id="teacher-full-name" required minlength="2" maxlength="100"></div><div class="form-group"><label class="form-label" for="teacher-username">Username</label><input class="form-control" id="teacher-username" required minlength="3" maxlength="50" autocomplete="username"></div><div class="form-group"><label class="form-label" for="teacher-email">Email</label><input class="form-control" id="teacher-email" type="email" required maxlength="120"></div><div class="form-group"><label class="form-label" for="teacher-employee-id">Teacher ID</label><input class="form-control" id="teacher-employee-id" maxlength="50"></div><div class="form-group"><label class="form-label" for="teacher-temp-password">Temporary password</label><input class="form-control" id="teacher-temp-password" type="password" required minlength="6" maxlength="100" autocomplete="new-password"></div><p class="form-help">The teacher can activate their account with this temporary password.</p></div><div class="modal-footer"><button class="btn btn-secondary" type="button" id="directory-teacher-cancel">Cancel</button><button class="btn btn-primary" type="submit" id="directory-teacher-save">Save teacher</button></div></form></div></div>
+  <script>localStorage.setItem("jwt_token","demo");localStorage.setItem("user_info",JSON.stringify({username:"Sarah Jenkins",role:"ADMIN"}));</script><script defer src="js/config.js"></script><script defer src="js/api.js"></script><script defer src="js/auth.js"></script><script defer src="js/ui.js"></script><script defer src="js/router.js"></script><script defer src="js/dashboard.js?v=admin-directory-20261222"></script>
+</body>
+</html>
