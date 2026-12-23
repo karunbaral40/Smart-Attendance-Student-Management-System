@@ -77,9 +77,7 @@ class Students {
                                     title="Edit">
                                     <i data-lucide="edit-2" style="width: 16px; height: 16px;"></i>
                                 </button>
-                                <button class="btn btn-secondary btn-icon delete-btn" data-id="${student.id}" title="Delete" style="color: var(--danger);">
-                                    <i data-lucide="trash-2" style="width: 16px; height: 16px;"></i>
-                                </button>
+                                ${isAdmin ? `<button class="btn btn-secondary btn-icon delete-btn" data-id="${student.id}" title="Delete" style="color: var(--danger);"><i data-lucide="trash-2" style="width: 16px; height: 16px;"></i></button>` : ''}
                             </td>
                         `;
                     tr.innerHTML = html;
@@ -90,7 +88,7 @@ class Students {
                 if (window.lucide) {
                     lucide.createIcons();
                 }
-                this.attachTableListeners();
+                if (isAdmin) this.attachTableListeners();
             } else {
                 emptyState.style.display = 'block';
             }

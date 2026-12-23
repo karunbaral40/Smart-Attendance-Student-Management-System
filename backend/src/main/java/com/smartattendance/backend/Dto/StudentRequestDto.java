@@ -31,4 +31,10 @@ public class StudentRequestDto {
     @Size(max = 255, message = "Address must not exceed 255 characters")
     private String address;
     private LocalDate dateOfBirth;
+
+    @Size(min = 3, max = 50, message = "Username must be between 3 and 50 characters")
+    private String username;
+
+    @Size(min = 6, message = "Temp password must be at least 6 characters")
+    private String tempPassword;
 }

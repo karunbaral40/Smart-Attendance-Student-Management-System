@@ -223,7 +223,8 @@ class Dashboard {
             event.preventDefault();
             UI.clearError('directory-modal-error');
             const id = document.getElementById('directory-student-id').value;
-            const payload = { name: document.getElementById('directory-name').value.trim(), email: document.getElementById('directory-email').value.trim(), phoneNumber: document.getElementById('directory-phone').value.trim(), address: document.getElementById('directory-address').value.trim(), dateOfBirth: document.getElementById('directory-dob').value || null };
+            const isNew = !id;
+            const payload = { name: document.getElementById('directory-name').value.trim(), username: document.getElementById('directory-username').value.trim(), email: document.getElementById('directory-email').value.trim(), phoneNumber: document.getElementById('directory-phone').value.trim(), address: document.getElementById('directory-address').value.trim(), dateOfBirth: document.getElementById('directory-dob').value || null, tempPassword: document.getElementById('directory-temp-password').value || null, activationRequired: isNew && !!document.getElementById('directory-temp-password').value };
             UI.showLoading('directory-student-save');
             try {
                 const saved = id ? await Api.put(`/api/students/${id}`, payload) : await Api.post('/api/students', payload);
@@ -240,6 +241,20 @@ class Dashboard {
         const closeHistory = () => historyModal.classList.remove('show');
         document.getElementById('directory-history-close').addEventListener('click', closeHistory);
         document.getElementById('directory-history-dismiss').addEventListener('click', closeHistory);
+        document.getElementById('directory-history-delete')?.addEventListener('click', async () => {
+            if (confirm('Are you sure you want to delete this student\'s attendance history?')) {
+                UI.showLoading('directory-history-delete');
+                try {
+                    await Api.delete(`/api/attendance/student/${student.id}/history`);
+                    UI.showToast('Attendance history deleted successfully');
+                    historyModal.classList.remove('show');
+                } catch (error) {
+                    UI.showToast(error.message, 'error');
+                } finally {
+                    UI.hideLoading('directory-history-delete');
+                }
+            }
+        });
         const teacherModal = document.getElementById('directory-teacher-modal');
         const closeTeacher = () => teacherModal.classList.remove('show');
         document.getElementById('directory-teacher-close').addEventListener('click', closeTeacher);
@@ -313,10 +328,15 @@ class Dashboard {
         document.getElementById('directory-student-id').value = student?.id || '';
         document.getElementById('directory-modal-title').textContent = student ? 'Edit student profile' : 'Add student';
         document.getElementById('directory-name').value = student?.name || '';
+        document.getElementById('directory-username').value = student?.username || '';
         document.getElementById('directory-email').value = student?.email || '';
         document.getElementById('directory-phone').value = student?.phoneNumber || '';
         document.getElementById('directory-address').value = student?.address || '';
         document.getElementById('directory-dob').value = student?.dateOfBirth || '';
+        document.getElementById('directory-temp-password').value = student?.tempPassword || '';
+        const isNew = !student?.id;
+        document.getElementById('directory-temp-password').disabled = !isNew;
+        document.getElementById('directory-temp-password').required = isNew;
         UI.clearError('directory-modal-error');
         document.getElementById('directory-student-modal').classList.add('show');
     }
@@ -329,7 +349,21 @@ class Dashboard {
         modal.classList.add('show');
         try {
             const rows = await Api.get(`/api/attendance/student/${student.id}/history`);
-            content.innerHTML = rows.length ? `<div class="table-container history-table"><table><thead><tr><th>Date</th><th>Course</th><th>Status</th></tr></thead><tbody>${rows.map(row => `<tr><td>${UI.escapeHtml(row.attendanceDate)}</td><td>${UI.escapeHtml(row.courseName || 'Course')}</td><td><span class="attendance-pill ${String(row.status).toLowerCase()}">${UI.escapeHtml(row.status)}</span></td></tr>`).join('')}</tbody></table></div>` : '<div class="directory-empty">No attendance records have been recorded for this student.</div>';
+            const hasRows = rows.length;
+            content.innerHTML = hasRows ? `<div class="table-container history-table"><table><thead><tr><th>Date</th><th>Course</th><th>Status</th></tr></thead><tbody>${rows.map(row => `<tr><td>${UI.escapeHtml(row.attendanceDate)}</td><td>${UI.escapeHtml(row.courseName || 'Course')}</td><td><span class="attendance-pill ${String(row.status).toLowerCase()}">${UI.escapeHtml(row.status)}</span></td></tr>`).join('')}</tbody></table></div>` : '<div class="directory-empty">No attendance records have been recorded for this student.</div>';
+            const footer = modal.querySelector('.modal-footer');
+            if (footer) {
+                const existingDismiss = footer.querySelector('#directory-history-dismiss');
+                if (existingDismiss && !document.getElementById('directory-history-delete')) {
+                    const deleteBtn = document.createElement('button');
+                    deleteBtn.id = 'directory-history-delete';
+                    deleteBtn.className = 'btn btn-secondary';
+                    deleteBtn.type = 'button';
+                    deleteBtn.style.marginLeft = '8px';
+                    deleteBtn.textContent = 'Delete History';
+                    existingDismiss.parentNode.insertBefore(deleteBtn, existingDismiss.nextSibling);
+                }
+            }
         } catch (error) { content.innerHTML = `<div class="profile-data-error">Could not load attendance history: ${UI.escapeHtml(error.message)}</div>`; }
     }
 
