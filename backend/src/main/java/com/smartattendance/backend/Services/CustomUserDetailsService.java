@@ -18,9 +18,10 @@ public class CustomUserDetailsService implements UserDetailsService {
     private final UserRepository userRepository;
 
     @Override
-    public UserDetails loadUserByUsername(String usernameOrEmail) throws UsernameNotFoundException {
-        User user = userRepository.findByUsernameOrEmail(usernameOrEmail, usernameOrEmail)
-                .orElseThrow(() -> new UsernameNotFoundException("User not found with username/email: " + usernameOrEmail));
+    public UserDetails loadUserByUsername(String identifier) throws UsernameNotFoundException {
+        String trimmed = identifier == null ? "" : identifier.trim();
+        User user = userRepository.findByUsernameOrEmailOrEmployeeId(trimmed, trimmed, trimmed)
+                .orElseThrow(() -> new UsernameNotFoundException("User not found with identifier: " + trimmed));
 
         return new org.springframework.security.core.userdetails.User(
                 user.getUsername(),

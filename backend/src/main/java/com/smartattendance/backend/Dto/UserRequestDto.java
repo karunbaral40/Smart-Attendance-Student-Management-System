@@ -24,10 +24,24 @@ public class UserRequestDto {
     @Size(max = 120, message = "Email must not exceed 120 characters")
     private String email;
 
-    @NotBlank(message = "Password is required")
     @Size(min = 6, max = 100, message = "Password must be between 6 and 100 characters")
     private String password;
 
     @NotNull(message = "User role is required")
     private UserRole role;
+
+    @Size(max = 50, message = "Employee ID must not exceed 50 characters")
+    private String employeeId;
+
+    // Optional: when true, the created user must complete first-time account activation.
+    private Boolean activationRequired;
+    private String fullName;
+
+    public UserRequestDto(Integer id, String username, String email, String password, UserRole role) {
+        this.id = id;
+        this.username = username;
+        this.email = email;
+        this.password = password;
+        this.role = role;
+    }
 }

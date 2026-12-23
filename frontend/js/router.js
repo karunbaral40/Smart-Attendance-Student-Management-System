@@ -1,6 +1,18 @@
 class Router {
     static init() {
         Auth.checkAuth();
+        const user = Auth.getUser();
+        const page = window.location.pathname.split('/').pop() || 'dashboard.html';
+        const permissions = {
+            'users.html': ['ADMIN'], 'departments.html': ['ADMIN'], 'enrollments.html': ['ADMIN'],
+            'students.html': ['ADMIN', 'TEACHER'], 'reports.html': ['ADMIN', 'TEACHER'],
+            'profile.html': ['STUDENT'], 'dashboard.html': ['ADMIN', 'TEACHER'],
+            'attendance.html': ['ADMIN', 'TEACHER', 'STUDENT'], 'courses.html': ['ADMIN', 'TEACHER', 'STUDENT']
+        };
+        if (permissions[page] && !permissions[page].includes(user?.role)) {
+            window.location.replace(Auth.getRedirectUrl(user?.role));
+            return;
+        }
         this.renderSidebar();
         this.setupUserMenu();
         this.highlightActiveMenu();

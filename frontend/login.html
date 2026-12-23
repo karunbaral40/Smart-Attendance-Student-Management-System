@@ -3,99 +3,569 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Login - Smart Attendance System</title>
-    <!-- CSS -->
+    <title>Sign In · Smart Attendance &amp; Student Management System</title>
+    <meta name="description" content="Secure institutional sign in to Smart Attendance &amp; Student Management System.">
+
+    <!-- Google Fonts with crisp system fallback -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet">
+
+    <!-- Shared & Page Styles -->
     <link rel="stylesheet" href="css/style.css">
     <link rel="stylesheet" href="css/login.css">
-    <!-- Lucide Icons -->
-    <script src="https://unpkg.com/lucide@latest"></script>
+
+    <!-- Lucide Icons (already used across project) -->
+    <script src="https://unpkg.com/lucide@latest" defer></script>
 </head>
-<body>
+<body class="auth-body" data-mode="login">
 
-    <div class="login-container">
-        <div class="login-card">
-            <div class="logo-container">
-                <i data-lucide="graduation-cap" class="logo-icon"></i>
-                <h1 class="login-title">Smart Attendance</h1>
-                <p class="login-subtitle">Sign in to your account</p>
+    <!-- Subtle Ambient Background Layers -->
+    <div class="auth-backdrop" aria-hidden="true">
+        <div class="backdrop-orb orb-1"></div>
+        <div class="backdrop-orb orb-2"></div>
+        <div class="backdrop-orb orb-3"></div>
+        <div class="backdrop-grid"></div>
+    </div>
+
+    <div class="auth-page">
+        <!-- Institutional Page Header -->
+        <header class="portal-header">
+            <div class="portal-eyebrow">
+                <span class="eyebrow-dot" aria-hidden="true"></span>
+                <span>SECURE INSTITUTIONAL ACCESS</span>
             </div>
+            <h1 class="portal-title">SMART ATTENDANCE &amp; STUDENT MANAGEMENT SYSTEM</h1>
+            <p class="portal-subtitle">Secure Portal Sign In &bull; Institutional Access</p>
+        </header>
 
-            <div id="error-container" style="display: none;"></div>
+        <!-- Centered Two-Column Authentication Card -->
+        <main class="auth-card" id="authCard">
+            <!-- LEFT PANEL: Branding & Welcome -->
+            <section class="brand-panel" aria-label="Institutional portal overview">
+                <div class="brand-panel-glow" aria-hidden="true"></div>
+                <div class="brand-panel-grid" aria-hidden="true"></div>
 
-            <form id="loginForm" class="login-form">
-                <div class="form-group">
-                    <label for="usernameOrEmail" class="form-label">Username or Email</label>
-                    <input type="text" id="usernameOrEmail" class="form-control" placeholder="Enter username or email" required>
+                <div class="brand-panel-content">
+                    <!-- Top Brand Bar -->
+                    <div class="brand-topbar">
+                        <div class="brand-logo">
+                            <span class="brand-logo-badge" aria-hidden="true">
+                                <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+                                    <path d="M22 12h-4l-3 9L9 3l-3 9H2"/>
+                                </svg>
+                            </span>
+                            <span class="brand-logo-text">SmartAttendance<span class="brand-tm">&trade;</span></span>
+                        </div>
+                        <div class="session-pill">
+                            <span class="session-pill-icon" aria-hidden="true"></span>
+                            <span>Academic Session: <strong>2026&ndash;2027</strong></span>
+                        </div>
+                    </div>
+
+                    <!-- Central Bespoke Illustration: Smart Attendance, Student ID, QR, Biometrics, Security -->
+                    <div class="illustration-stage" aria-hidden="true">
+                        <svg class="reference-illustration" viewBox="0 0 460 270" fill="none" xmlns="http://www.w3.org/2000/svg">
+                            <defs><linearGradient id="refStroke" x1="76" y1="42" x2="348" y2="224" gradientUnits="userSpaceOnUse"><stop stop-color="#65E8E1"/><stop offset="1" stop-color="#77A9E8"/></linearGradient></defs>
+                            <path d="M50 143h38l13-35 20 72 19-113 20 139 17-65 12 30h33" stroke="url(#refStroke)" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
+                            <path d="M224 128 291 60c15-15 39-15 54 0s15 39 0 54l-67 67h-27v-27l-27 27v25h-24v-37l24-24Z" stroke="url(#refStroke)" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
+                            <circle cx="326" cy="79" r="9" stroke="#74DDE6" stroke-width="5"/>
+                            <rect x="236" y="150" width="151" height="101" rx="13" fill="#172C4C" stroke="url(#refStroke)" stroke-width="4"/>
+                            <rect x="254" y="169" width="21" height="21" rx="4" fill="#72D8E4" fill-opacity=".82"/>
+                            <path d="M289 176h76M289 188h58M255 213h48M255 228h118" stroke="#85B7E8" stroke-width="4" stroke-linecap="round" opacity=".8"/>
+                        </svg>
+                        <svg class="hero-illustration" viewBox="0 0 460 280" fill="none" xmlns="http://www.w3.org/2000/svg">
+                            <defs>
+                                <linearGradient id="cardGrad" x1="60" y1="45" x2="290" y2="215" gradientUnits="userSpaceOnUse">
+                                    <stop offset="0%" stop-color="#1e3a8a" stop-opacity="0.92"/>
+                                    <stop offset="55%" stop-color="#102a54" stop-opacity="0.96"/>
+                                    <stop offset="100%" stop-color="#0b1b38" stop-opacity="0.98"/>
+                                </linearGradient>
+                                <linearGradient id="cyanLine" x1="0%" y1="0%" x2="100%" y2="0%">
+                                    <stop offset="0%" stop-color="#22d3ee" stop-opacity="0"/>
+                                    <stop offset="50%" stop-color="#22d3ee" stop-opacity="1"/>
+                                    <stop offset="100%" stop-color="#22d3ee" stop-opacity="0"/>
+                                </linearGradient>
+                                <linearGradient id="shieldGrad" x1="320" y1="60" x2="395" y2="155" gradientUnits="userSpaceOnUse">
+                                    <stop offset="0%" stop-color="#22d3ee"/>
+                                    <stop offset="100%" stop-color="#2563eb"/>
+                                </linearGradient>
+                                <linearGradient id="avatarGrad" x1="88" y1="88" x2="148" y2="148" gradientUnits="userSpaceOnUse">
+                                    <stop offset="0%" stop-color="#38bdf8"/>
+                                    <stop offset="100%" stop-color="#1d4ed8"/>
+                                </linearGradient>
+                                <radialGradient id="haloGlow" cx="50%" cy="50%" r="50%">
+                                    <stop offset="0%" stop-color="#06b6d4" stop-opacity="0.34"/>
+                                    <stop offset="100%" stop-color="#06b6d4" stop-opacity="0"/>
+                                </radialGradient>
+                                <filter id="softGlow" x="-30%" y="-30%" width="160%" height="160%">
+                                    <feGaussianBlur stdDeviation="6" result="blur"/>
+                                    <feMerge>
+                                        <feMergeNode in="blur"/>
+                                        <feMergeNode in="SourceGraphic"/>
+                                    </feMerge>
+                                </filter>
+                                <clipPath id="qrClip">
+                                    <rect x="292" y="136" width="96" height="96" rx="14"/>
+                                </clipPath>
+                            </defs>
+
+                            <!-- Ambient Glow Rings -->
+                            <ellipse cx="230" cy="145" rx="185" ry="105" fill="url(#haloGlow)"/>
+                            <circle cx="230" cy="140" r="118" stroke="#38bdf8" stroke-opacity="0.14" stroke-dasharray="4 6"/>
+                            <circle cx="230" cy="140" r="88" stroke="#22d3ee" stroke-opacity="0.18"/>
+
+                            <!-- Connecting Circuit Lines -->
+                            <path d="M276 112 H305 L322 96" stroke="#22d3ee" stroke-opacity="0.55" stroke-width="1.6" stroke-linecap="round"/>
+                            <circle cx="276" cy="112" r="3" fill="#22d3ee"/>
+                            <path d="M262 178 H292" stroke="#38bdf8" stroke-opacity="0.5" stroke-width="1.6" stroke-dasharray="4 4"/>
+                            <path d="M74 198 H46 V228 H94" stroke="#14b8a6" stroke-opacity="0.45" stroke-width="1.5" stroke-linecap="round"/>
+
+                            <!-- Student / Institutional ID Card -->
+                            <g class="float-slow">
+                                <rect x="52" y="54" width="224" height="148" rx="18" fill="url(#cardGrad)" stroke="#38bdf8" stroke-opacity="0.38" stroke-width="1.4"/>
+                                <rect x="52" y="54" width="224" height="32" rx="18" fill="#1d4ed8" fill-opacity="0.32"/>
+                                <rect x="52" y="70" width="224" height="16" fill="#1d4ed8" fill-opacity="0.32"/>
+                                <circle cx="72" cy="70" r="5" fill="#22d3ee"/>
+                                <rect x="84" y="66" width="84" height="7" rx="3.5" fill="#e0f2fe" fill-opacity="0.88"/>
+                                <rect x="218" y="65" width="42" height="10" rx="5" fill="#10b981" fill-opacity="0.24" stroke="#34d399" stroke-opacity="0.65" stroke-width="0.9"/>
+                                <circle cx="227" cy="70" r="2.2" fill="#34d399"/>
+                                <rect x="233" y="68.2" width="20" height="3.6" rx="1.8" fill="#a7f3d0"/>
+
+                                <!-- Avatar Badge -->
+                                <rect x="70" y="102" width="54" height="60" rx="12" fill="#0f172a" fill-opacity="0.65" stroke="#38bdf8" stroke-opacity="0.35" stroke-width="1"/>
+                                <circle cx="97" cy="123" r="11" fill="url(#avatarGrad)"/>
+                                <path d="M80 152 C80 141 88 136 97 136 C106 136 114 141 114 152" fill="url(#avatarGrad)" fill-opacity="0.85"/>
+
+                                <!-- Profile Metadata Lines -->
+                                <rect x="138" y="106" width="112" height="9" rx="4.5" fill="#f8fafc" fill-opacity="0.9"/>
+                                <rect x="138" y="122" width="82" height="6.5" rx="3.25" fill="#7dd3fc" fill-opacity="0.65"/>
+                                <rect x="138" y="138" width="60" height="6" rx="3" fill="#94a3b8" fill-opacity="0.55"/>
+                                <rect x="138" y="152" width="112" height="12" rx="6" fill="#0ea5e9" fill-opacity="0.16" stroke="#38bdf8" stroke-opacity="0.3"/>
+                                <rect x="148" y="156.5" width="44" height="3" rx="1.5" fill="#38bdf8" fill-opacity="0.9"/>
+                                <rect x="200" y="156.5" width="38" height="3" rx="1.5" fill="#14b8a6" fill-opacity="0.8"/>
+
+                                <!-- RFID Signal Waves on Card -->
+                                <g stroke="#22d3ee" stroke-width="1.6" stroke-linecap="round" fill="none" class="rfid-pulse">
+                                    <path d="M74 182 Q78 176 74 170" stroke-opacity="0.55"/>
+                                    <path d="M80 185 Q86 176 80 167" stroke-opacity="0.8"/>
+                                    <path d="M86 188 Q94 176 86 164" stroke-opacity="0.45"/>
+                                </g>
+                                <rect x="102" y="175" width="76" height="5" rx="2.5" fill="#cbd5e1" fill-opacity="0.38"/>
+                                <!-- Smart Chip -->
+                                <rect x="226" y="172" width="30" height="20" rx="4" fill="#fbbf24" fill-opacity="0.22" stroke="#f59e0b" stroke-opacity="0.7" stroke-width="1"/>
+                                <path d="M236 172 V192 M246 172 V192 M226 182 H256" stroke="#f59e0b" stroke-opacity="0.55" stroke-width="0.9"/>
+                            </g>
+
+                            <!-- Floating Security Shield Badge -->
+                            <g class="float-medium" filter="url(#softGlow)">
+                                <path d="M350 42 L390 56 V88 C390 111 373 128 350 136 C327 128 310 111 310 88 V56 L350 42 Z" fill="url(#shieldGrad)" fill-opacity="0.24" stroke="#22d3ee" stroke-width="1.8"/>
+                                <path d="M350 51 L381 62 V87 C381 104 368 118 350 125 C332 118 319 104 319 87 V62 L350 51 Z" fill="#0b1e3d" fill-opacity="0.9"/>
+                                <path d="M337 88 L346 97 L365 77" stroke="#34d399" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/>
+                            </g>
+
+                            <!-- QR Scanner Module -->
+                            <g class="float-qr">
+                                <rect x="288" y="132" width="104" height="104" rx="16" fill="#0b1e3d" fill-opacity="0.92" stroke="#22d3ee" stroke-opacity="0.5" stroke-width="1.5"/>
+                                <!-- Corner Brackets -->
+                                <path d="M298 152 V142 H308" stroke="#22d3ee" stroke-width="2.4" stroke-linecap="round"/>
+                                <path d="M372 142 H382 V152" stroke="#22d3ee" stroke-width="2.4" stroke-linecap="round"/>
+                                <path d="M298 216 V226 H308" stroke="#22d3ee" stroke-width="2.4" stroke-linecap="round"/>
+                                <path d="M372 226 H382 V216" stroke="#22d3ee" stroke-width="2.4" stroke-linecap="round"/>
+
+                                <!-- QR Pattern -->
+                                <g fill="#e0f2fe" fill-opacity="0.9">
+                                    <rect x="309" y="153" width="18" height="18" rx="3" fill="none" stroke="#22d3ee" stroke-width="2.4"/>
+                                    <rect x="314" y="158" width="8" height="8" rx="1.5" fill="#22d3ee"/>
+                                    <rect x="353" y="153" width="18" height="18" rx="3" fill="none" stroke="#22d3ee" stroke-width="2.4"/>
+                                    <rect x="358" y="158" width="8" height="8" rx="1.5" fill="#22d3ee"/>
+                                    <rect x="309" y="197" width="18" height="18" rx="3" fill="none" stroke="#22d3ee" stroke-width="2.4"/>
+                                    <rect x="314" y="202" width="8" height="8" rx="1.5" fill="#22d3ee"/>
+                                    <!-- Data squares -->
+                                    <rect x="334" y="154" width="6" height="6" rx="1"/>
+                                    <rect x="342" y="160" width="6" height="6" rx="1" fill="#38bdf8"/>
+                                    <rect x="334" y="168" width="6" height="6" rx="1" fill="#14b8a6"/>
+                                    <rect x="310" y="179" width="6" height="6" rx="1"/>
+                                    <rect x="320" y="179" width="6" height="6" rx="1" fill="#38bdf8"/>
+                                    <rect x="331" y="179" width="8" height="8" rx="1.5" fill="#22d3ee"/>
+                                    <rect x="344" y="178" width="6" height="6" rx="1"/>
+                                    <rect x="354" y="179" width="6" height="6" rx="1" fill="#14b8a6"/>
+                                    <rect x="364" y="179" width="6" height="6" rx="1"/>
+                                    <rect x="334" y="194" width="6" height="6" rx="1"/>
+                                    <rect x="344" y="194" width="10" height="6" rx="1" fill="#38bdf8"/>
+                                    <rect x="358" y="196" width="6" height="6" rx="1"/>
+                                    <rect x="366" y="204" width="5" height="10" rx="1" fill="#22d3ee"/>
+                                    <rect x="335" y="207" width="8" height="8" rx="1.5" fill="#14b8a6"/>
+                                    <rect x="348" y="206" width="12" height="6" rx="1"/>
+                                </g>
+
+                                <!-- Animated Scan Laser -->
+                                <g clip-path="url(#qrClip)">
+                                    <rect class="scan-laser" x="292" y="148" width="96" height="3.2" fill="url(#cyanLine)"/>
+                                </g>
+                            </g>
+
+                            <!-- Biometric Fingerprint Pill -->
+                            <g class="float-slow">
+                                <rect x="86" y="216" width="166" height="42" rx="21" fill="#0f2347" fill-opacity="0.92" stroke="#14b8a6" stroke-opacity="0.48" stroke-width="1.2"/>
+                                <circle cx="110" cy="237" r="13" fill="#14b8a6" fill-opacity="0.18"/>
+                                <g stroke="#2dd4bf" stroke-width="1.5" stroke-linecap="round" fill="none">
+                                    <path d="M104 240 C104 233 116 233 116 240"/>
+                                    <path d="M101 238 C101 229 119 229 119 238"/>
+                                    <path d="M107 242 C107 236 113 236 113 242"/>
+                                    <path d="M110 239 V244"/>
+                                </g>
+                                <rect x="132" y="229" width="72" height="6" rx="3" fill="#f0fdfa" fill-opacity="0.9"/>
+                                <rect x="132" y="240" width="92" height="4.5" rx="2.25" fill="#5eead4" fill-opacity="0.58"/>
+                                <circle cx="236" cy="237" r="4.5" fill="#10b981"/>
+                            </g>
+
+                            <!-- Subtle Sparkling Nodes -->
+                            <circle cx="48" cy="112" r="2.8" fill="#22d3ee" fill-opacity="0.7"/>
+                            <circle cx="416" cy="108" r="2.5" fill="#38bdf8" fill-opacity="0.65"/>
+                            <circle cx="408" cy="212" r="3" fill="#14b8a6" fill-opacity="0.6"/>
+                        </svg>
+                    </div>
+
+                    <!-- Welcome Copy & Key Capabilities -->
+                    <div class="brand-welcome">
+                            <h2 class="brand-heading">Welcome to your Institutional Portal</h2>
+                        <ul class="feature-list">
+                            <li class="feature-item">
+                                <span class="feature-icon" aria-hidden="true">
+                                    <i data-lucide="fingerprint"></i>
+                                </span>
+                                <span>RFID, QR Code &amp; Biometric Access</span>
+                            </li>
+                            <li class="feature-item">
+                                <span class="feature-icon" aria-hidden="true">
+                                    <i data-lucide="qr-code"></i>
+                                </span>
+                                <span>Real-time Class Attendance Logs</span>
+                            </li>
+                            <li class="feature-item">
+                                <span class="feature-icon" aria-hidden="true">
+                                    <i data-lucide="shield-check"></i>
+                                </span>
+                                <span>Centralized Academic Records</span>
+                            </li>
+                        </ul>
+                    </div>
+
+                    <!-- Bottom Status & Setup Step -->
+                    <div class="brand-footer">
+                        <div class="status-indicator">
+                            <span class="status-dot" aria-hidden="true"></span>
+                            <span>RFID / QR System: Active &amp; Online</span>
+                        </div>
+                        <div class="step-pill" id="setupStepPill">
+                            Step 1 of 2: Security &amp; Password Setup
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- RIGHT PANEL: Authentication Form -->
+            <section class="form-panel" aria-label="Authentication form">
+                <div class="form-header">
+                    <div class="form-brand-tag">
+                        <span class="form-brand-dot" aria-hidden="true"></span>
+                        <span>EduPulse SmartAttendance</span>
+                    </div>
+                    <h2 class="form-title" id="formHeading">Sign In</h2>
+                    <p class="form-description" id="formDescription">
+                        Enter your institutional credentials to access your dashboard.
+                    </p>
                 </div>
 
-                <div class="form-group">
-                    <label for="password" class="form-label">Password</label>
-                    <div class="password-input-group">
-                        <input type="password" id="password" class="form-control" placeholder="Enter password" required>
-                        <button type="button" class="toggle-password" id="togglePassword">
-                            <i data-lucide="eye"></i>
+                <!-- Role Selector Tabs (Admin / Teacher / Student) -->
+                <div class="role-selector-wrap">
+                    <div class="role-tabs" role="tablist" aria-label="Select institutional role" id="roleTabs">
+                        <button type="button" class="role-tab active" role="tab" data-role="ADMIN" aria-selected="true" tabindex="0">
+                            <i data-lucide="shield-check" aria-hidden="true"></i>
+                            <span>Admin</span>
+                        </button>
+                        <button type="button" class="role-tab" role="tab" data-role="TEACHER" aria-selected="false" tabindex="-1">
+                            <i data-lucide="book-open-check" aria-hidden="true"></i>
+                            <span>Teacher</span>
+                        </button>
+                        <button type="button" class="role-tab" role="tab" data-role="STUDENT" aria-selected="false" tabindex="-1">
+                            <i data-lucide="graduation-cap" aria-hidden="true"></i>
+                            <span>Student</span>
                         </button>
                     </div>
                 </div>
 
-                <button type="submit" class="btn btn-primary btn-block" id="loginBtn">
-                    Sign In
-                </button>
-            </form>
-        </div>
+                <!-- Inline Status / Error Feedback -->
+                <div id="error-container" class="auth-alert-slot" aria-live="polite" style="display: none;"></div>
+
+                <!-- VIEW 1: First-Time Account Activation Form -->
+                <form id="activationForm" class="auth-form view-panel" novalidate hidden>
+                    <!-- Field 1: Institutional Email or Employee ID -->
+                    <div class="form-group">
+                        <label for="activateIdentifier" class="form-label">Institutional Email or Employee ID</label>
+                        <div class="input-wrapper">
+                            <span class="input-leading-icon" aria-hidden="true">
+                                <i data-lucide="mail"></i>
+                            </span>
+                            <input
+                                type="text"
+                                id="activateIdentifier"
+                                name="identifier"
+                                class="form-control with-leading"
+                                placeholder="Enter your institutional email or ID"
+                                autocomplete="username"
+                                required
+                            >
+                        </div>
+                    </div>
+
+                    <!-- Field 2: Temporary Password / Activation Key -->
+                    <div class="form-group">
+                        <label for="temporaryPassword" class="form-label">Temporary Password / Activation Key</label>
+                        <div class="input-wrapper">
+                            <span class="input-leading-icon" aria-hidden="true">
+                                <i data-lucide="key-round"></i>
+                            </span>
+                            <input
+                                type="password"
+                                id="temporaryPassword"
+                                name="temporaryPassword"
+                                class="form-control with-leading with-trailing"
+                                placeholder="Enter temporary password"
+                                autocomplete="current-password"
+                                required
+                            >
+                            <button
+                                type="button"
+                                class="toggle-password"
+                                data-target="temporaryPassword"
+                                aria-label="Show temporary password"
+                                aria-pressed="false"
+                            >
+                                <i data-lucide="eye"></i>
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Field 3: Create New Permanent Password -->
+                    <div class="form-group">
+                        <label for="newPassword" class="form-label">Create New Permanent Password</label>
+                        <div class="input-wrapper">
+                            <span class="input-leading-icon" aria-hidden="true">
+                                <i data-lucide="lock"></i>
+                            </span>
+                            <input
+                                type="password"
+                                id="newPassword"
+                                name="newPassword"
+                                class="form-control with-leading with-trailing"
+                                placeholder="Create a strong password"
+                                autocomplete="new-password"
+                                aria-describedby="passwordRequirements"
+                                required
+                            >
+                            <button
+                                type="button"
+                                class="toggle-password"
+                                data-target="newPassword"
+                                aria-label="Show new password"
+                                aria-pressed="false"
+                            >
+                                <i data-lucide="eye"></i>
+                            </button>
+                        </div>
+
+                        <!-- Strength Bar & Live Checklist -->
+                        <div class="strength-box" id="strengthBox">
+                            <div class="strength-header">
+                                <span class="strength-label">Password strength</span>
+                                <span class="strength-value" id="strengthText">Not set</span>
+                            </div>
+                            <div class="strength-track" role="progressbar" aria-label="Password strength" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" id="strengthTrack">
+                                <div class="strength-fill" id="strengthFill"></div>
+                            </div>
+                            <ul class="requirements-list" id="passwordRequirements">
+                                <li class="req-item" data-req="length">
+                                    <span class="req-icon" aria-hidden="true"></span>
+                                    <span>At least 8 characters.</span>
+                                </li>
+                                <li class="req-item" data-req="special">
+                                    <span class="req-icon" aria-hidden="true"></span>
+                                    <span>At least 1 special character.</span>
+                                </li>
+                                <li class="req-item" data-req="number">
+                                    <span class="req-icon" aria-hidden="true"></span>
+                                    <span>At least 1 number.</span>
+                                </li>
+                            </ul>
+                        </div>
+                    </div>
+
+                    <!-- Field 4: Confirm New Password -->
+                    <div class="form-group">
+                        <label for="confirmPassword" class="form-label">Confirm New Password</label>
+                        <div class="input-wrapper">
+                            <span class="input-leading-icon" aria-hidden="true">
+                                <i data-lucide="shield"></i>
+                            </span>
+                            <input
+                                type="password"
+                                id="confirmPassword"
+                                name="confirmPassword"
+                                class="form-control with-leading with-trailing"
+                                placeholder="Confirm your new password"
+                                autocomplete="new-password"
+                                aria-describedby="confirmFeedback"
+                                required
+                            >
+                            <button
+                                type="button"
+                                class="toggle-password"
+                                data-target="confirmPassword"
+                                aria-label="Show confirm password"
+                                aria-pressed="false"
+                            >
+                                <i data-lucide="eye"></i>
+                            </button>
+                        </div>
+                        <p class="field-feedback" id="confirmFeedback" aria-live="polite"></p>
+                    </div>
+
+                    <!-- Privacy Policy Acceptance -->
+                    <div class="policy-group">
+                        <label class="checkbox-label" for="acceptPolicy">
+                            <input type="checkbox" id="acceptPolicy" name="acceptPolicy" class="policy-checkbox" required>
+                            <span class="custom-checkbox" aria-hidden="true">
+                                <svg width="12" height="12" viewBox="0 0 12 12" fill="none">
+                                    <path d="M2.2 6.2L4.8 8.8L9.8 3.4" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                                </svg>
+                            </span>
+                            <span class="checkbox-text">
+                                I agree to the <button type="button" class="policy-link" id="openPolicyBtn">Institutional Acceptable Use &amp; Privacy Policy</button>.
+                            </span>
+                        </label>
+                    </div>
+
+                    <!-- Primary Action -->
+                    <button type="submit" class="btn-auth-primary" id="activateBtn">
+                        <span>Activate Account &amp; Continue</span>
+                        <span class="btn-arrow" aria-hidden="true">&rarr;</span>
+                    </button>
+
+                    <!-- Switch to Existing User Login -->
+                    <p class="mode-switch">
+                        Already activated your account?
+                        <button type="button" class="mode-switch-btn" id="switchToLoginBtn">Sign in</button>
+                    </p>
+                </form>
+
+                <!-- VIEW 2: Returning User Sign In Form -->
+                <form id="loginForm" class="auth-form view-panel active" novalidate>
+                    <div class="form-group">
+                        <label for="usernameOrEmail" class="form-label">Institutional Email or Employee ID</label>
+                        <div class="input-wrapper">
+                            <span class="input-leading-icon" aria-hidden="true">
+                                <i data-lucide="mail"></i>
+                            </span>
+                            <input
+                                type="text"
+                                id="usernameOrEmail"
+                                name="usernameOrEmail"
+                                class="form-control with-leading"
+                                placeholder="Enter your institutional email or ID"
+                                autocomplete="username"
+                                required
+                            >
+                        </div>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="password" class="form-label">Password</label>
+                        <div class="input-wrapper">
+                            <span class="input-leading-icon" aria-hidden="true">
+                                <i data-lucide="lock"></i>
+                            </span>
+                            <input
+                                type="password"
+                                id="password"
+                                name="password"
+                                class="form-control with-leading with-trailing"
+                                placeholder="Enter your password"
+                                autocomplete="current-password"
+                                required
+                            >
+                            <button
+                                type="button"
+                                class="toggle-password"
+                                data-target="password"
+                                aria-label="Show password"
+                                aria-pressed="false"
+                            >
+                                <i data-lucide="eye"></i>
+                            </button>
+                        </div>
+                    </div>
+
+                    <div class="login-meta-row">
+                        <span class="security-hint">
+                            <i data-lucide="lock-keyhole" aria-hidden="true"></i>
+                            Secure, role-verified sign in
+                        </span>
+                    </div>
+
+                    <button type="submit" class="btn-auth-primary" id="loginBtn">
+                        <span>Sign In to Dashboard</span>
+                        <span class="btn-arrow" aria-hidden="true">&rarr;</span>
+                    </button>
+
+                    <p class="mode-switch">
+                        First time here?
+                        <button type="button" class="mode-switch-btn" id="switchToActivateBtn">Activate your account</button>
+                    </p>
+                </form>
+
+                <!-- IT Support Footer -->
+                <footer class="form-footer">
+                    <i data-lucide="headphones" aria-hidden="true"></i>
+                    <span>
+                        Having trouble? Contact IT Administration Desk (Ext: 104) &bull;
+                        <a href="mailto:support@institution.edu">support@institution.edu</a>
+                    </span>
+                </footer>
+            </section>
+        </main>
     </div>
+
+    <!-- Institutional Acceptable Use & Privacy Policy Dialog -->
+    <dialog id="policyDialog" class="policy-dialog" aria-labelledby="policyDialogTitle">
+        <div class="policy-dialog-header">
+            <h3 id="policyDialogTitle">Institutional Acceptable Use &amp; Privacy Policy</h3>
+            <button type="button" class="policy-close-btn" id="closePolicyBtn" aria-label="Close policy dialog">
+                <i data-lucide="x"></i>
+            </button>
+        </div>
+        <div class="policy-dialog-body">
+            <p>By activating and accessing the Smart Attendance &amp; Student Management System, you agree to comply with institutional security and academic integrity standards:</p>
+            <ul>
+                <li><strong>Credential Security:</strong> Keep your permanent password confidential and never share your account, RFID badge, or QR check-in code with others.</li>
+                <li><strong>Authorized Use:</strong> Access only records, courses, and attendance controls authorized for your assigned institutional role (Admin, Teacher, or Student).</li>
+                <li><strong>Data Privacy:</strong> Student attendance, biometric verification events, and academic data are processed strictly for educational administration and audit compliance.</li>
+                <li><strong>Audit Logging:</strong> Account activation timestamps, authentication attempts, and role-based actions may be logged by IT Administration to protect campus systems.</li>
+            </ul>
+            <p class="policy-note">Questions regarding data privacy or access disputes may be directed to the IT Administration Desk at <strong>Ext: 104</strong> or <a href="mailto:support@institution.edu">support@institution.edu</a>.</p>
+        </div>
+        <div class="policy-dialog-footer">
+            <button type="button" class="btn-dialog-secondary" id="dismissPolicyBtn">Close</button>
+            <button type="button" class="btn-dialog-primary" id="acceptPolicyFromDialogBtn">I Agree</button>
+        </div>
+    </dialog>
 
     <!-- Scripts -->
     <script src="js/config.js"></script>
     <script src="js/api.js"></script>
     <script src="js/auth.js"></script>
     <script src="js/ui.js"></script>
-    <script>
-        lucide.createIcons();
-
-        // Redirect if already logged in
-        if (Auth.isAuthenticated()) {
-            window.location.href = 'dashboard.html';
-        }
-
-        // Toggle password visibility
-        const togglePassword = document.getElementById('togglePassword');
-        const passwordInput = document.getElementById('password');
-        
-        togglePassword.addEventListener('click', () => {
-            const type = passwordInput.getAttribute('type') === 'password' ? 'text' : 'password';
-            passwordInput.setAttribute('type', type);
-            
-            const icon = togglePassword.querySelector('i');
-            icon.setAttribute('data-lucide', type === 'password' ? 'eye' : 'eye-off');
-            lucide.createIcons();
-        });
-
-        // Form Submission
-        document.getElementById('loginForm').addEventListener('submit', async (e) => {
-            e.preventDefault();
-            
-            const usernameOrEmail = document.getElementById('usernameOrEmail').value.trim();
-            const password = passwordInput.value;
-            
-            UI.clearError();
-            
-            if (!usernameOrEmail || !password) {
-                UI.showError('Please fill in all fields');
-                return;
-            }
-
-            UI.showLoading('loginBtn');
-            
-            try {
-                await Auth.login(usernameOrEmail, password);
-                window.location.href = 'dashboard.html';
-            } catch (error) {
-                UI.showError(error.message);
-            } finally {
-                UI.hideLoading('loginBtn');
-            }
-        });
-    </script>
+    <script src="js/login.js"></script>
 </body>
 </html>

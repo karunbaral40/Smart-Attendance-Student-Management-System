@@ -43,6 +43,7 @@ public class StudentServices {
         }
 
         Student student = studentMapper.toEntity(studentRequestDto);
+        student.setStudentCode("STU-" + java.util.UUID.randomUUID().toString().substring(0, 8).toUpperCase());
         Student savedStudent = studentRepository.save(student);
         return studentMapper.toDto(savedStudent);
     }
@@ -55,6 +56,15 @@ public class StudentServices {
         existingStudent.setEmail(studentRequestDto.getEmail());
         existingStudent.setPhoneNumber(studentRequestDto.getPhoneNumber());
         existingStudent.setAddress(studentRequestDto.getAddress());
+        existingStudent.setDateOfBirth(studentRequestDto.getDateOfBirth());
+        if (!existingStudent.getEmail().equalsIgnoreCase(studentRequestDto.getEmail())
+                && studentRepository.existsByEmail(studentRequestDto.getEmail())) {
+            throw new DuplicateResourceException("Email already exists: " + studentRequestDto.getEmail());
+        }
+        if (studentRequestDto.getPhoneNumber() != null && !studentRequestDto.getPhoneNumber().equals(existingStudent.getPhoneNumber())
+                && studentRepository.existsByPhoneNumber(studentRequestDto.getPhoneNumber())) {
+            throw new DuplicateResourceException("Phone number already exists: " + studentRequestDto.getPhoneNumber());
+        }
 
         Student updatedStudent = studentRepository.save(existingStudent);
         return studentMapper.toDto(updatedStudent);

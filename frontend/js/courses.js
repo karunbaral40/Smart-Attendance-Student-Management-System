@@ -16,16 +16,7 @@ class Courses {
 
     static async loadDependencies() {
         try {
-            const [depts, users] = await Promise.all([
-                Api.get('/api/departments'),
-                Api.get('/api/users')
-            ]);
-            
-            const deptSelect = document.getElementById('course-dept');
-            depts.forEach(d => {
-                deptSelect.innerHTML += `<option value="${d.id}">${d.name} (${d.code})</option>`;
-            });
-
+            const users = await Api.get('/api/users');
             const teacherSelect = document.getElementById('course-teacher');
             const teachers = users.filter(u => u.role === 'TEACHER');
             teachers.forEach(t => {
@@ -59,10 +50,10 @@ class Courses {
                     const tr = document.createElement('tr');
                     let html = `
                         <td>${course.id}</td>
-                        <td>${course.title}</td>
+                        <td>${course.name || course.title}</td>
                         <td>${course.code}</td>
-                        <td>${course.department ? course.department.name : '-'}</td>
-                        <td>${course.teacher ? course.teacher.username : '-'}</td>
+                        <td>${course.section || course.semester || '-'}</td>
+                        <td>${course.teacherName || course.teacher?.username || '-'}</td>
                     `;
                     
                     if (isAdmin) {
@@ -70,10 +61,12 @@ class Courses {
                             <td class="action-btns">
                                 <button class="btn btn-secondary btn-icon edit-btn" 
                                     data-id="${course.id}" 
-                                    data-title="${course.title}" 
+                                    data-title="${course.name || course.title}"
                                     data-code="${course.code}"
-                                    data-dept="${course.department ? course.department.id : ''}"
-                                    data-teacher="${course.teacher ? course.teacher.id : ''}"
+                                    data-duration="${course.duration || 16}"
+                                    data-semester="${course.semester || ''}"
+                                    data-section="${course.section || ''}"
+                                    data-teacher="${course.teacherId || course.teacher?.id || ''}"
                                     title="Edit">
                                     <i data-lucide="edit-2" style="width: 16px; height: 16px;"></i>
                                 </button>
@@ -136,10 +129,12 @@ class Courses {
             
             const id = document.getElementById('course-id').value;
             const payload = {
-                title: document.getElementById('course-title').value.trim(),
+                name: document.getElementById('course-title').value.trim(),
                 code: document.getElementById('course-code').value.trim(),
-                departmentId: parseInt(document.getElementById('course-dept').value),
-                teacherId: parseInt(document.getElementById('course-teacher').value)
+                duration: Number(document.getElementById('course-duration').value),
+                semester: document.getElementById('course-semester').value.trim(),
+                section: document.getElementById('course-section').value.trim(),
+                teacherId: Number(document.getElementById('course-teacher').value) || null
             };
 
             UI.showLoading('save-course');
@@ -189,7 +184,9 @@ class Courses {
                 document.getElementById('course-id').value = target.dataset.id;
                 document.getElementById('course-title').value = target.dataset.title;
                 document.getElementById('course-code').value = target.dataset.code;
-                document.getElementById('course-dept').value = target.dataset.dept;
+                document.getElementById('course-duration').value = target.dataset.duration;
+                document.getElementById('course-semester').value = target.dataset.semester;
+                document.getElementById('course-section').value = target.dataset.section;
                 document.getElementById('course-teacher').value = target.dataset.teacher;
                 UI.clearError('modal-error');
                 modal.classList.add('show');

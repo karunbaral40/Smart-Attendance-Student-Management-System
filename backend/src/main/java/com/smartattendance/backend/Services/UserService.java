@@ -22,6 +22,9 @@ public class UserService {
     private final PasswordEncoder passwordEncoder;
 
     public UserResponseDto createUser(UserRequestDto dto) {
+        if (dto.getPassword() == null || dto.getPassword().length() < 6) {
+            throw new IllegalArgumentException("Password must contain at least 6 characters");
+        }
         if (userRepository.existsByUsername(dto.getUsername())) {
             throw new DuplicateResourceException("Username already exists: " + dto.getUsername());
         }
@@ -30,7 +33,13 @@ public class UserService {
             throw new DuplicateResourceException("Email already exists: " + dto.getEmail());
         }
 
+        String employeeId = normalizeEmployeeId(dto.getEmployeeId());
+        if (employeeId != null && userRepository.existsByEmployeeId(employeeId)) {
+            throw new DuplicateResourceException("Employee ID already exists: " + employeeId);
+        }
+
         User user = userMapper.toEntity(dto);
+        user.setEmployeeId(employeeId);
         user.setPassword(passwordEncoder.encode(dto.getPassword()));
 
         User savedUser = userRepository.save(user);
@@ -54,9 +63,29 @@ public class UserService {
         User user = userRepository.findById(id)
                 .orElseThrow(() -> new UserNotFoundException("User not found with id: " + id));
 
+        if (!user.getUsername().equals(dto.getUsername()) && userRepository.existsByUsername(dto.getUsername())) {
+            throw new DuplicateResourceException("Username already exists: " + dto.getUsername());
+        }
+        if (!user.getEmail().equalsIgnoreCase(dto.getEmail()) && userRepository.existsByEmail(dto.getEmail())) {
+            throw new DuplicateResourceException("Email already exists: " + dto.getEmail());
+        }
+
         user.setUsername(dto.getUsername());
         user.setEmail(dto.getEmail());
         user.setRole(dto.getRole());
+        user.setFullName(dto.getFullName());
+
+        String employeeId = normalizeEmployeeId(dto.getEmployeeId());
+        if (employeeId != null && !employeeId.equals(user.getEmployeeId())) {
+            if (userRepository.existsByEmployeeId(employeeId)) {
+                throw new DuplicateResourceException("Employee ID already exists: " + employeeId);
+            }
+            user.setEmployeeId(employeeId);
+        }
+
+        if (dto.getActivationRequired() != null) {
+            user.setActivated(!dto.getActivationRequired());
+        }
 
         if (dto.getPassword() != null && !dto.getPassword().isBlank()) {
             user.setPassword(passwordEncoder.encode(dto.getPassword()));
@@ -70,5 +99,13 @@ public class UserService {
         User user = userRepository.findById(id)
                 .orElseThrow(() -> new UserNotFoundException("User not found with id: " + id));
         userRepository.delete(user);
+    }
+
+    private String normalizeEmployeeId(String value) {
+        if (value == null) {
+            return null;
+        }
+        String trimmed = value.trim();
+        return trimmed.isEmpty() ? null : trimmed;
     }
 }

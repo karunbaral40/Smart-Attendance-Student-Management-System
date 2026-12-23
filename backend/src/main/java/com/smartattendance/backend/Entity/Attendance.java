@@ -11,7 +11,11 @@ import java.time.LocalDate;
         name = "attendance",
         uniqueConstraints = @UniqueConstraint(
                 columnNames = {"enrollment_id", "attendance_date"}
-        )
+        ),
+        indexes = {
+                @Index(name = "idx_attendance_date", columnList = "attendance_date"),
+                @Index(name = "idx_attendance_session", columnList = "session_id")
+        }
 )
 @Getter
 @Setter
@@ -27,6 +31,10 @@ public class Attendance {
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "enrollment_id", nullable = false)
     private Enrollment enrollment;
+
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "session_id")
+    private AttendanceSession session;
 
     @Column(name = "attendance_date", nullable = false)
     private LocalDate attendanceDate;

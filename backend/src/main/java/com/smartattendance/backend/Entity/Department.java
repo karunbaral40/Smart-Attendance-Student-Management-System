@@ -22,6 +22,9 @@ public class Department {
     @Column(nullable = false, unique = true)
     private String name;
 
+    @Column(unique = true, length = 20)
+    private String code;
+
     private String description;
 
     @OneToMany(mappedBy = "department")

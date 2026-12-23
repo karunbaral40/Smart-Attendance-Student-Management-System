@@ -15,6 +15,8 @@ public class CourseMapper {
         course.setName(dto.getName());
         course.setDescription(dto.getDescription());
         course.setDuration(dto.getDuration());
+        course.setSemester(dto.getSemester());
+        course.setSection(dto.getSection());
         return course;
     }
 
@@ -25,6 +27,13 @@ public class CourseMapper {
         dto.setName(course.getName());
         dto.setDescription(course.getDescription());
         dto.setDuration(course.getDuration());
+        dto.setSemester(course.getSemester());
+        dto.setSection(course.getSection());
+        if (course.getTeacher() != null) {
+            dto.setTeacherId(course.getTeacher().getId());
+            dto.setTeacherName(course.getTeacher().getFullName() != null ? course.getTeacher().getFullName() : course.getTeacher().getUsername());
+        }
+        if (course.getDepartment() != null) dto.setDepartmentName(course.getDepartment().getName());
         return dto;
     }
 }

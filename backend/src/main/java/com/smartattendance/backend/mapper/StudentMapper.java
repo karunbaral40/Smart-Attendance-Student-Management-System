@@ -14,6 +14,7 @@ public class StudentMapper {
         student.setEmail(dto.getEmail());
         student.setPhoneNumber(dto.getPhoneNumber());
         student.setAddress(dto.getAddress());
+        student.setDateOfBirth(dto.getDateOfBirth());
         return student;
     }
 
@@ -24,6 +25,8 @@ public class StudentMapper {
         dto.setEmail(student.getEmail());
         dto.setPhoneNumber(student.getPhoneNumber());
         dto.setAddress(student.getAddress());
+        dto.setStudentCode(student.getStudentCode());
+        dto.setDateOfBirth(student.getDateOfBirth());
         return dto;
     }
 }

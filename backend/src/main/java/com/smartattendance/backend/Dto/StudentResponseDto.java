@@ -7,6 +7,7 @@ import jakarta.validation.constraints.Size;
 import lombok.AllArgsConstructor;
 import lombok.Data;
 import lombok.NoArgsConstructor;
+import java.time.LocalDate;
 
 @Data
 @AllArgsConstructor
@@ -29,4 +30,6 @@ public class StudentResponseDto {
 
     @Size(max = 255, message = "Address must not exceed 255 characters")
     private String address;
+    private String studentCode;
+    private LocalDate dateOfBirth;
 }

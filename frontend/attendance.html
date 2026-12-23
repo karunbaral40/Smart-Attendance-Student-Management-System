@@ -21,6 +21,10 @@
             flex-wrap: wrap;
         }
         .filter-group { flex: 1; min-width: 200px; }
+        .qr-workflow { display:grid; grid-template-columns:minmax(260px,1fr) minmax(240px,320px); gap:1rem; margin:1.25rem 0; }
+        .qr-box { min-height:210px; display:grid; place-items:center; padding:1rem; background:#fff; border:1px solid #e2e8f0; border-radius:16px; }
+        .qr-box img { max-width:100%; }
+        @media(max-width:760px){.qr-workflow{grid-template-columns:1fr}}
     </style>
 </head>
 <body class="layout">
@@ -56,8 +60,17 @@
                 </button>
             </div>
 
+            <section id="qr-attendance-panel" class="card" style="display:none;background:#fff;padding:1.25rem;border-radius:16px;margin-bottom:1.5rem">
+                <h2 style="margin-top:0">QR attendance session</h2>
+                <div id="qr-teacher-controls" style="display:none">
+                    <div class="attendance-filters"><div class="filter-group"><label class="form-label" for="qr-course">Assigned course</label><select class="form-control" id="qr-course"></select></div><div class="filter-group"><label class="form-label" for="qr-duration">Expires in</label><select class="form-control" id="qr-duration"><option value="5">5 minutes</option><option value="10" selected>10 minutes</option><option value="20">20 minutes</option><option value="60">60 minutes</option></select></div><div class="filter-group"><label class="form-label">&nbsp;</label><button class="btn btn-primary" id="qr-start">Start session</button></div></div>
+                    <div id="qr-session-info" hidden class="qr-workflow"><div><p id="qr-session-description"></p><button class="btn btn-secondary" id="qr-end">End session</button><p id="qr-live-count"></p></div><div class="qr-box" id="qr-code"></div></div>
+                </div>
+                <div id="qr-student-controls" style="display:none"><p>Scan your teacher’s active session QR code or enter its session token.</p><div class="attendance-filters"><button class="btn btn-primary" id="qr-scan-start">Open camera</button><button class="btn btn-secondary" id="qr-scan-stop" style="display:none">Stop camera</button><input class="form-control" id="qr-token-input" placeholder="Paste QR token" autocomplete="off"><button class="btn btn-primary" id="qr-token-submit">Verify &amp; mark attendance</button></div><div id="qr-reader" style="max-width:420px"></div><div id="qr-result" role="status"></div></div>
+            </section>
+
             <div class="attendance-filters card" style="background: white; padding: 1rem; border-radius: 8px; margin-bottom: 2rem;">
-                <div class="filter-group admin-teacher-only" style="display: none;">
+        <div class="filter-group admin-teacher-only" style="display: none;">
                     <label class="form-label">Course</label>
                     <select id="filter-course" class="form-control">
                         <option value="">All Courses</option>
@@ -113,15 +126,9 @@
                     <input type="hidden" id="attendance-id">
                     
                     <div class="form-group">
-                        <label for="att-student" class="form-label">Student</label>
-                        <select id="att-student" class="form-control" required>
-                            <option value="">Select Student</option>
-                        </select>
-                    </div>
-                    <div class="form-group">
-                        <label for="att-course" class="form-label">Course</label>
-                        <select id="att-course" class="form-control" required>
-                            <option value="">Select Course</option>
+                        <label for="att-enrollment" class="form-label">Enrolled student</label>
+                        <select id="att-enrollment" class="form-control" required>
+                            <option value="">Select student and course</option>
                         </select>
                     </div>
                     <div class="form-group">
@@ -169,6 +176,8 @@
     <script src="js/ui.js"></script>
     <script src="js/router.js"></script>
     <script src="js/attendance.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+    <script src="https://unpkg.com/html5-qrcode"></script>
     <script>
         document.addEventListener('DOMContentLoaded', () => {
             Router.init();

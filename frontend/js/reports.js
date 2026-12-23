@@ -2,6 +2,10 @@ class Reports {
     static courseChartInstance = null;
     static studentChartInstance = null;
 
+    static statCard(label, value, icon, tone) {
+        return `<article class="stat-card"><span class="stat-icon ${tone}"><i data-lucide="${icon}"></i></span><div class="stat-info"><span class="stat-label">${label}</span><strong class="stat-value">${value}</strong></div></article>`;
+    }
+
     static async init() {
         if (!Auth.hasRole('ADMIN') && !Auth.hasRole('TEACHER')) {
             window.location.href = 'dashboard.html';
@@ -19,7 +23,7 @@ class Reports {
                 Api.get('/api/students')
             ]);
             
-            const courseSelects = [document.getElementById('report-course'), document.getElementById('low-att-course')];
+            const courseSelects = [document.getElementById('report-course')];
             courses.forEach(c => {
                 const opt = `<option value="${c.id}">${c.title}</option>`;
                 courseSelects.forEach(sel => sel.innerHTML += opt);
@@ -52,16 +56,14 @@ class Reports {
         document.getElementById('course-report-content').style.display = 'none';
 
         try {
-            const data = await Api.get(`/api/reports/course/${courseId}`);
-            
-            // Assuming response has: courseTitle, presentCount, absentCount, lateCount, attendancePercentage
+            const data = await Api.get(`/api/attendance/course/${courseId}`);
             
             const statsContainer = document.getElementById('course-stats');
             statsContainer.innerHTML = `
-                ${Dashboard.createStatCard('Present', data.presentCount || 0, 'check-circle', 'green')}
-                ${Dashboard.createStatCard('Absent', data.absentCount || 0, 'x-circle', 'red')}
-                ${Dashboard.createStatCard('Late', data.lateCount || 0, 'clock', 'orange')}
-                ${Dashboard.createStatCard('Total %', (data.attendancePercentage || 0).toFixed(2) + '%', 'percent', 'blue')}
+                ${this.statCard('Present', data.present, 'check-circle', 'green')}
+                ${this.statCard('Absent', data.absent, 'x-circle', 'red')}
+                ${this.statCard('Late', data.late, 'clock', 'orange')}
+                ${this.statCard('Average', Number(data.averagePercentage).toFixed(2) + '%', 'percent', 'blue')}
             `;
             
             if (window.lucide) lucide.createIcons();
@@ -69,7 +71,7 @@ class Reports {
             
             this.renderChart('courseChart', 'courseChartInstance', 
                 ['Present', 'Absent', 'Late'], 
-                [data.presentCount || 0, data.absentCount || 0, data.lateCount || 0],
+                [data.present, data.absent, data.late],
                 ['#10b981', '#ef4444', '#f59e0b']
             );
             
@@ -92,14 +94,14 @@ class Reports {
         document.getElementById('student-report-content').style.display = 'none';
 
         try {
-            const data = await Api.get(`/api/reports/student/${studentId}`);
+            const data = await Api.get(`/api/attendance/student/${studentId}`);
             
             const statsContainer = document.getElementById('student-stats');
             statsContainer.innerHTML = `
-                ${Dashboard.createStatCard('Present', data.presentCount || 0, 'check-circle', 'green')}
-                ${Dashboard.createStatCard('Absent', data.absentCount || 0, 'x-circle', 'red')}
-                ${Dashboard.createStatCard('Late', data.lateCount || 0, 'clock', 'orange')}
-                ${Dashboard.createStatCard('Overall %', (data.attendancePercentage || 0).toFixed(2) + '%', 'percent', 'blue')}
+                ${this.statCard('Present', data.present, 'check-circle', 'green')}
+                ${this.statCard('Absent', data.absent, 'x-circle', 'red')}
+                ${this.statCard('Late', data.late, 'clock', 'orange')}
+                ${this.statCard('Overall %', Number(data.percentage).toFixed(2) + '%', 'percent', 'blue')}
             `;
             
             if (window.lucide) lucide.createIcons();
@@ -107,7 +109,7 @@ class Reports {
             
             this.renderChart('studentChart', 'studentChartInstance', 
                 ['Present', 'Absent', 'Late'], 
-                [data.presentCount || 0, data.absentCount || 0, data.lateCount || 0],
+                [data.present, data.absent, data.late],
                 ['#10b981', '#ef4444', '#f59e0b']
             );
             
@@ -119,11 +121,9 @@ class Reports {
     }
 
     static async loadLowAttendance() {
-        const courseId = document.getElementById('low-att-course').value;
         const threshold = document.getElementById('threshold').value;
-        
-        if (!courseId) {
-            UI.showToast('Please select a course', 'warning');
+        if (!threshold || Number(threshold) < 0 || Number(threshold) > 100) {
+            UI.showToast('Enter an attendance threshold from 0 to 100.', 'warning');
             return;
         }
 
@@ -137,16 +137,15 @@ class Reports {
         emptyState.style.display = 'none';
 
         try {
-            // Assuming endpoint exists for low attendance
-            const data = await Api.get(`/api/reports/low-attendance?courseId=${courseId}&threshold=${threshold}`);
+            const data = await Api.get(`/api/attendance/students/below-threshold?threshold=${threshold}`);
             
             if (data && data.length > 0) {
                 tbody.innerHTML = '';
                 data.forEach(item => {
                     const tr = document.createElement('tr');
                     tr.innerHTML = `
-                        <td>${item.studentName}</td>
-                        <td>${item.courseTitle}</td>
+                        <td>${UI.escapeHtml(item.studentName || `Student ${item.studentId}`)}</td>
+                        <td>${item.totalClasses} recorded classes</td>
                         <td><span class="badge" style="background-color: #fee2e2; color: #dc2626;">${item.attendancePercentage.toFixed(2)}%</span></td>
                     `;
                     tbody.appendChild(tr);

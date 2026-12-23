@@ -28,4 +28,7 @@ public class CourseRequestDto {
     @NotNull(message = "Duration is required")
     @Positive(message = "Duration must be greater than 0")
     private Integer duration;
+    private String semester;
+    private String section;
+    private Integer teacherId;
 }

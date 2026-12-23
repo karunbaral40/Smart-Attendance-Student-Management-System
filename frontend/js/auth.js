@@ -1,21 +1,41 @@
 class Auth {
-    static async login(usernameOrEmail, password) {
-        try {
-            const response = await Api.post('/api/auth/login', { usernameOrEmail, password });
-            
-            // Save token and user info
-            localStorage.setItem(CONFIG.TOKEN_KEY, response.token);
-            const userInfo = {
-                username: response.username,
-                email: response.email,
-                role: response.role
-            };
-            localStorage.setItem(CONFIG.USER_KEY, JSON.stringify(userInfo));
-            
-            return true;
-        } catch (error) {
-            throw error;
+    static saveSession(response) {
+        localStorage.setItem(CONFIG.TOKEN_KEY, response.token);
+        const userInfo = {
+            username: response.username,
+            email: response.email,
+            role: response.role,
+            employeeId: response.employeeId || null,
+            id: response.id || null,
+            activated: response.activated !== false
+        };
+        localStorage.setItem(CONFIG.USER_KEY, JSON.stringify(userInfo));
+        return userInfo;
+    }
+
+    static async login(usernameOrEmail, password, role = null) {
+        const payload = { usernameOrEmail, password };
+        if (role) {
+            payload.role = role;
         }
+        const response = await Api.post('/api/auth/login', payload);
+        return this.saveSession(response);
+    }
+
+    static async activateAccount({ identifier, temporaryPassword, newPassword, confirmPassword, role, acceptedPolicy }) {
+        const response = await Api.post('/api/auth/activate', {
+            identifier,
+            temporaryPassword,
+            newPassword,
+            confirmPassword,
+            role,
+            acceptedPolicy
+        });
+        return this.saveSession(response);
+    }
+
+    static getRedirectUrl(role) {
+        return role === 'STUDENT' ? 'profile.html' : 'dashboard.html';
     }
 
     static logout() {

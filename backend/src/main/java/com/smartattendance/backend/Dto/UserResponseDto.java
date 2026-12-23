@@ -26,4 +26,21 @@ public class UserResponseDto {
 
     @NotNull(message = "User role is required")
     private UserRole role;
+
+    private String employeeId;
+
+    private Boolean activated;
+    private String fullName;
+
+    public UserResponseDto(Integer id, String username, String email, UserRole role) {
+        this.id = id;
+        this.username = username;
+        this.email = email;
+        this.role = role;
+        this.activated = true;
+    }
+
+    public UserResponseDto(Integer id, String username, String email, UserRole role, String employeeId, Boolean activated) {
+        this(id, username, email, role, employeeId, activated, null);
+    }
 }

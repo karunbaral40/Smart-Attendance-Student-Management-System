@@ -1,5 +1,6 @@
 package com.smartattendance.backend.Controller;
 
+import com.smartattendance.backend.Dto.ActivateAccountRequestDto;
 import com.smartattendance.backend.Dto.AuthResponseDto;
 import com.smartattendance.backend.Dto.LoginRequestDto;
 import com.smartattendance.backend.Dto.RegisterRequestDto;
@@ -29,5 +30,10 @@ public class AuthController {
     @PostMapping("/login")
     public ResponseEntity<AuthResponseDto> login(@Valid @RequestBody LoginRequestDto request) {
         return ResponseEntity.ok(authService.login(request));
+    }
+
+    @PostMapping("/activate")
+    public ResponseEntity<AuthResponseDto> activateAccount(@Valid @RequestBody ActivateAccountRequestDto request) {
+        return ResponseEntity.ok(authService.activateAccount(request));
     }
 }
