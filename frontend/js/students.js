@@ -64,8 +64,7 @@ class Students {
                         <td>${student.department ? student.department.name : '-'}</td>
                     `;
                     
-                    if (isAdmin) {
-                        html += `
+                    html += `
                             <td class="action-btns">
                                 <button class="btn btn-secondary btn-icon edit-btn" 
                                     data-id="${student.id}" 
@@ -83,7 +82,6 @@ class Students {
                                 </button>
                             </td>
                         `;
-                    }
                     tr.innerHTML = html;
                     tbody.appendChild(tr);
                 });
@@ -92,7 +90,7 @@ class Students {
                 if (window.lucide) {
                     lucide.createIcons();
                 }
-                if (isAdmin) this.attachTableListeners();
+                this.attachTableListeners();
             } else {
                 emptyState.style.display = 'block';
             }
