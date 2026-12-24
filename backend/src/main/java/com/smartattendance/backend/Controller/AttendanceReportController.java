@@ -19,7 +19,7 @@ public class AttendanceReportController {
     private final AttendanceReportService attendanceReportService;
 
     @GetMapping("/student/{studentId}")
-    @PreAuthorize("hasAnyRole('ADMIN', 'TEACHER', 'STUDENT')")
+    @PreAuthorize("hasAnyRole('ADMIN', 'TEACHER')")
     public ResponseEntity<StudentAttendanceReportDto> getStudentAttendanceSummary(
             @PathVariable Integer studentId,
             @RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate startDate,
@@ -28,7 +28,7 @@ public class AttendanceReportController {
     }
 
     @GetMapping("/student/{studentId}/history")
-    @PreAuthorize("hasAnyRole('ADMIN', 'TEACHER', 'STUDENT')")
+    @PreAuthorize("hasAnyRole('ADMIN', 'TEACHER')")
     public ResponseEntity<List<StudentAttendanceHistoryDto>> getStudentAttendanceHistory(
             @PathVariable Integer studentId,
             @RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate startDate,

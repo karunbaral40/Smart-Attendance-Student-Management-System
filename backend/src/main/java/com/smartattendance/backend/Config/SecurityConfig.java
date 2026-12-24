@@ -63,7 +63,7 @@ public class SecurityConfig {
                         .hasRole("ADMIN")
  
                         .requestMatchers("/api/students/**")
-                        .hasAnyRole("ADMIN", "TEACHER")
+                        .hasAnyRole("ADMIN", "TEACHER", "STUDENT")
  
                         .requestMatchers("/api/departments/**")
                         .hasRole("ADMIN")
@@ -137,4 +137,3 @@ public class SecurityConfig {
         return configuration.getAuthenticationManager();
     }
 }
- 

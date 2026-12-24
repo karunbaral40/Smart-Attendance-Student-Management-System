@@ -41,6 +41,15 @@ public class User {
     @Column(name = "full_name", length = 100)
     private String fullName;
 
+    @Column(name = "phone_number", length = 20)
+    private String phoneNumber;
+
+    @Column(name = "age")
+    private Integer age;
+
+    @Column(name = "bio", columnDefinition = "TEXT")
+    private String bio;
+
     @Builder.Default
     @Column(name = "activated", columnDefinition = "tinyint(1) default 0")
     private Boolean activated = false;

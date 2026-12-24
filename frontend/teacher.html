@@ -1,0 +1,1483 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SmartAttend — TU BCA 2074 Teacher Portal</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Font: Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <!-- Lucide Icons -->
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <!-- Chart.js -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+  <!-- QRCode.js -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+ 
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: { sans: ['Inter', 'sans-serif'] },
+          colors: {
+            sidebar: '#0f172a',
+            brand: {
+              50: '#eef2ff',
+              100: '#e0e7ff',
+              500: '#6366f1',
+              600: '#4f46e5',
+              700: '#4338ca'
+            }
+          }
+        }
+      }
+    };
+  </script>
+ 
+  <link rel="stylesheet" href="css/teacher.css" />
+</head>
+<body class="bg-slate-50 text-slate-900 antialiased overflow-x-hidden">
+
+  <!-- Mobile Drawer Backdrop -->
+  <div id="sidebar-backdrop" data-click="toggleMobileSidebar" data-args="false" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-30 hidden lg:hidden"></div>
+ 
+  <div class="min-h-screen flex">
+    <!-- Dark Slate Sidebar (#0f172a) -->
+    <aside id="sidebar" class="fixed lg:sticky top-0 left-0 z-40 h-screen w-72 bg-[#0f172a] text-slate-200 flex flex-col transition-all duration-300 -translate-x-full lg:translate-x-0 shrink-0 border-r border-slate-800">
+      <!-- Brand -->
+      <div class="h-16 px-5 flex items-center justify-between border-b border-slate-800 shrink-0">
+        <div class="flex items-center gap-3 overflow-hidden">
+          <div class="w-9 h-9 rounded-xl bg-indigo-600 text-white flex items-center justify-center shadow-lg shadow-indigo-500/20 shrink-0">
+            <i data-lucide="qr-code" class="w-5 h-5"></i>
+          </div>
+          <div class="truncate">
+            <span class="font-bold text-white tracking-tight text-lg">SmartAttend</span>
+            <span class="block text-[10px] font-semibold uppercase tracking-wider text-emerald-400 -mt-1">Teacher Portal • BCA 2074</span>
+          </div>
+        </div>
+        <button data-click="toggleMobileSidebar" data-args="false" class="lg:hidden w-8 h-8 rounded-lg text-slate-400 hover:bg-slate-800 flex items-center justify-center">
+          <i data-lucide="x" class="w-4 h-4"></i>
+        </button>
+      </div>
+ 
+      <!-- Locked Single-Account Session Info (NO dropdown account switcher) -->
+      <div class="p-4 border-b border-slate-800 shrink-0 space-y-2">
+        <div class="flex items-center justify-between">
+          <span class="text-[10px] font-semibold uppercase tracking-wider text-slate-400">Signed-in Teacher</span>
+          <span class="inline-flex items-center gap-1 text-[10px] font-bold text-emerald-400 bg-emerald-500/10 border border-emerald-500/30 px-2 py-0.5 rounded-full">
+            <span class="w-1.5 h-1.5 rounded-full bg-emerald-400"></span> Authenticated
+          </span>
+        </div>
+        <p id="sidebar-session-id" class="text-[11px] font-mono text-slate-400 truncate"></p>
+        <div class="grid grid-cols-2 gap-2 pt-1">
+          <button data-click="signOutTeacher" data-args="false" class="flex items-center justify-center gap-1.5 text-[11px] font-semibold text-rose-300 hover:text-rose-200 bg-rose-500/10 hover:bg-rose-500/20 border border-rose-500/20 rounded-lg py-1.5 transition">
+            <i data-lucide="log-out" class="w-3.5 h-3.5"></i> Sign Out
+          </button>
+        </div>
+      </div>
+ 
+      <!-- Navigation Links -->
+      <nav class="flex-1 p-3 space-y-1 overflow-y-auto">
+        <div class="px-3 pt-2 pb-1 text-[10px] font-semibold uppercase tracking-wider text-slate-500">Teaching Workspace</div>
+        <button data-nav="dashboard" data-click="switchView" data-args="'dashboard'" class="nav-btn w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-medium transition">
+          <i data-lucide="layout-dashboard" class="w-4 h-4 shrink-0"></i>
+          <span>Dashboard Overview</span>
+        </button>
+        <button data-nav="qr" data-click="switchView" data-args="'qr'" class="nav-btn w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-medium transition">
+          <i data-lucide="qr-code" class="w-4 h-4 shrink-0"></i>
+          <span class="flex-1 text-left">Live QR Attendance</span>
+          <span id="sidebar-live-badge" class="hidden px-2 py-0.5 text-[10px] font-bold rounded-full bg-emerald-500/20 text-emerald-400 border border-emerald-500/30">LIVE</span>
+        </button>
+ 
+        <div class="px-3 pt-4 pb-1 text-[10px] font-semibold uppercase tracking-wider text-slate-500">Class & Analytics</div>
+        <button data-nav="students" data-click="switchView" data-args="'students'" class="nav-btn w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-medium transition">
+          <i data-lucide="users" class="w-4 h-4 shrink-0"></i>
+          <span class="flex-1 text-left">My Students</span>
+          <span id="nav-student-count" class="text-[11px] font-semibold text-slate-400 bg-slate-800 px-2 py-0.5 rounded-full">0</span>
+        </button>
+        <button data-nav="reports" data-click="switchView" data-args="'reports'" class="nav-btn w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-medium transition">
+          <i data-lucide="file-spreadsheet" class="w-4 h-4 shrink-0"></i>
+          <span>Attendance History</span>
+        </button>
+ 
+        <div class="px-3 pt-4 pb-1 text-[10px] font-semibold uppercase tracking-wider text-slate-500">Account & Curriculum</div>
+        <button data-nav="profile" data-click="switchView" data-args="'profile'" class="nav-btn w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-medium transition">
+          <i data-lucide="book-open-check" class="w-4 h-4 shrink-0"></i>
+          <span>My Profile & Syllabus</span>
+        </button>
+      </nav>
+ 
+      <!-- Active Teacher Card -->
+      <div class="p-3 border-t border-slate-800 shrink-0 space-y-2">
+        <div class="p-3 rounded-xl bg-slate-800/60 border border-slate-700/70 flex items-center gap-3">
+          <div id="sidebar-avatar" class="w-10 h-10 rounded-full bg-indigo-600 text-white font-bold text-sm flex items-center justify-center shrink-0">RA</div>
+          <div class="min-w-0 flex-1">
+            <p id="sidebar-teacher-name" class="text-sm font-semibold text-white truncate">Locked</p>
+            <p id="sidebar-teacher-sems" class="text-[11px] text-emerald-400 truncate">Authenticate required</p>
+          </div>
+        </div>
+      </div>
+    </aside>
+ 
+    <!-- Main Wrapper -->
+    <div class="flex-1 flex flex-col min-w-0">
+      <!-- Top Header -->
+      <header class="sticky top-0 z-20 h-16 bg-white/90 backdrop-blur border-b border-slate-200 px-4 sm:px-6 flex items-center justify-between gap-4">
+        <div class="flex items-center gap-3 min-w-0">
+          <button data-click="toggleMobileSidebar" data-args="true" class="lg:hidden w-9 h-9 rounded-xl border border-slate-200 flex items-center justify-center text-slate-600 hover:bg-slate-50">
+            <i data-lucide="menu" class="w-5 h-5"></i>
+          </button>
+          <div class="hidden sm:flex items-center gap-2 text-xs font-semibold text-indigo-700 bg-indigo-50 px-3 py-1.5 rounded-full border border-indigo-100">
+            <i data-lucide="graduation-cap" class="w-4 h-4"></i>
+            <span>Tribhuvan University — BCA 2074 (126 Credits)</span>
+          </div>
+        </div>
+ 
+        <div class="flex items-center gap-2 sm:gap-3">
+          <span id="header-teacher-email" class="hidden md:inline-flex items-center gap-1.5 text-xs font-medium text-slate-600 bg-slate-100 px-3 py-1.5 rounded-full"></span>
+          <button data-click="signOutTeacher" data-args="false" class="px-3 py-2 rounded-xl bg-slate-100 hover:bg-rose-50 hover:text-rose-700 text-slate-700 text-xs font-semibold flex items-center gap-1.5 transition">
+            <i data-lucide="log-out" class="w-3.5 h-3.5"></i>
+            <span class="hidden sm:inline">Sign Out</span>
+          </button>
+          <button data-click="switchView" data-args="'qr'" class="px-3.5 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-semibold shadow-sm shadow-indigo-200 flex items-center gap-1.5 transition">
+            <i data-lucide="qr-code" class="w-3.5 h-3.5"></i>
+            <span>Start QR</span>
+          </button>
+        </div>
+      </header>
+ 
+      <!-- Main Views -->
+      <main class="flex-1 p-4 sm:p-6 max-w-7xl w-full mx-auto space-y-6">
+        <!-- 403 Cross-Teacher Access Denied Banner (shown if tampered route/ID attempted) -->
+        <div id="access-denied-403" class="hidden rounded-2xl border-2 border-rose-300 bg-rose-50 p-6 text-rose-900 space-y-3 fade-in">
+          <div class="flex items-center gap-3">
+            <div class="w-11 h-11 rounded-xl bg-rose-600 text-white flex items-center justify-center font-bold text-sm shrink-0">403</div>
+            <div>
+              <h2 class="text-lg font-bold">Access Denied — Cross-Teacher Isolation Enforced</h2>
+              <p id="access-denied-reason" class="text-xs text-rose-700">You cannot view or modify another teacher's dashboard, subjects, or session.</p>
+            </div>
+          </div>
+          <div class="flex gap-2">
+            <button data-click="clearAccessDenied403" class="px-4 py-2 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-xs font-semibold">Return to My Dashboard</button>
+          </div>
+        </div>
+ 
+        <!-- ==================== VIEW 1: DASHBOARD OVERVIEW ==================== -->
+        <section id="view-dashboard" class="fade-in space-y-6">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+            <div>
+              <h1 id="dash-greeting" class="text-2xl font-bold text-slate-900 tracking-tight">Welcome back!</h1>
+              <p id="dash-subtitle" class="text-sm text-slate-500 mt-0.5">Here is your TU BCA 2074 teaching summary and today's attendance overview.</p>
+            </div>
+            <button data-click="switchView" data-args="'profile'" class="px-4 py-2 rounded-xl bg-white hover:bg-slate-50 text-slate-700 border border-slate-200 text-xs font-semibold flex items-center gap-2 transition self-start sm:self-auto">
+              <i data-lucide="user-cog" class="w-4 h-4 text-indigo-600"></i> Manage Profile & Subjects
+            </button>
+          </div>
+ 
+          <!-- KPI Cards -->
+          <div class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4">
+            <div class="bg-white rounded-2xl border border-slate-200/80 p-5 shadow-sm">
+              <div class="flex items-center justify-between">
+                <span class="text-xs font-semibold uppercase tracking-wider text-slate-400">Assigned Subjects</span>
+                <div class="w-10 h-10 rounded-xl bg-indigo-50 text-indigo-600 flex items-center justify-center"><i data-lucide="book-open" class="w-5 h-5"></i></div>
+              </div>
+              <div class="mt-3 flex items-baseline gap-2">
+                <span id="kpi-subjects" class="text-3xl font-bold text-slate-900">0</span>
+                <span id="kpi-sem-count" class="text-xs font-semibold text-indigo-700 bg-indigo-50 px-2 py-0.5 rounded-full">0 semesters</span>
+              </div>
+              <p class="text-xs text-slate-400 mt-1">From TU BCA 2074 Syllabus</p>
+            </div>
+ 
+            <div class="bg-white rounded-2xl border border-slate-200/80 p-5 shadow-sm">
+              <div class="flex items-center justify-between">
+                <span class="text-xs font-semibold uppercase tracking-wider text-slate-400">Total Students</span>
+                <div class="w-10 h-10 rounded-xl bg-sky-50 text-sky-600 flex items-center justify-center"><i data-lucide="users" class="w-5 h-5"></i></div>
+              </div>
+              <div class="mt-3 flex items-baseline gap-2">
+                <span id="kpi-students" class="text-3xl font-bold text-slate-900">0</span>
+                <span class="text-xs font-semibold text-sky-700 bg-sky-50 px-2 py-0.5 rounded-full">Enrolled</span>
+              </div>
+              <p class="text-xs text-slate-400 mt-1">Across your teaching semesters</p>
+            </div>
+ 
+            <div class="bg-white rounded-2xl border border-slate-200/80 p-5 shadow-sm">
+              <div class="flex items-center justify-between">
+                <span class="text-xs font-semibold uppercase tracking-wider text-slate-400">Today's Check-ins</span>
+                <div class="w-10 h-10 rounded-xl bg-emerald-50 text-emerald-600 flex items-center justify-center"><i data-lucide="check-circle-2" class="w-5 h-5"></i></div>
+              </div>
+              <div class="mt-3 flex items-baseline gap-2">
+                <span id="kpi-today" class="text-3xl font-bold text-slate-900">0</span>
+                <span id="kpi-session-pill" class="text-xs font-semibold text-slate-500 bg-slate-100 px-2 py-0.5 rounded-full">Standby</span>
+              </div>
+              <p class="text-xs text-slate-400 mt-1">Present & Late scans today</p>
+            </div>
+ 
+            <div class="bg-white rounded-2xl border border-slate-200/80 p-5 shadow-sm">
+              <div class="flex items-center justify-between">
+                <span class="text-xs font-semibold uppercase tracking-wider text-slate-400">Avg. Attendance</span>
+                <div class="w-10 h-10 rounded-xl bg-amber-50 text-amber-600 flex items-center justify-center"><i data-lucide="trending-up" class="w-5 h-5"></i></div>
+              </div>
+              <div class="mt-3 flex items-baseline gap-2">
+                <span id="kpi-rate" class="text-3xl font-bold text-slate-900">0%</span>
+                <span class="text-xs font-semibold text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded-full">Live</span>
+              </div>
+              <p class="text-xs text-slate-400 mt-1">Across all assigned subjects</p>
+            </div>
+          </div>
+ 
+          <!-- Chart + Quick QR Card -->
+          <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+            <div class="lg:col-span-8 bg-white rounded-2xl border border-slate-200/80 p-5 shadow-sm">
+              <div class="flex items-center justify-between mb-4">
+                <div>
+                  <h2 class="text-base font-bold text-slate-900">Attendance Rate per Assigned Subject</h2>
+                  <p class="text-xs text-slate-500">Live percentage calculated from recorded Present & Late logs</p>
+                </div>
+                <span class="text-xs font-semibold text-indigo-700 bg-indigo-50 px-2.5 py-1 rounded-full">TU BCA 2074</span>
+              </div>
+              <div class="relative h-64 w-full">
+                <canvas id="subjectChart"></canvas>
+              </div>
+            </div>
+ 
+            <div class="lg:col-span-4 bg-gradient-to-br from-[#0f172a] via-slate-900 to-indigo-950 rounded-2xl p-6 text-white shadow-lg flex flex-col justify-between">
+              <div>
+                <div class="w-12 h-12 rounded-2xl bg-indigo-500/20 border border-indigo-400/30 flex items-center justify-center mb-4">
+                  <i data-lucide="qr-code" class="w-6 h-6 text-indigo-300"></i>
+                </div>
+                <h2 class="text-lg font-bold tracking-tight">Quick Start QR Attendance</h2>
+                <p class="text-xs text-slate-300 mt-1.5 leading-relaxed">
+                  Launch a secure, auto-rotating anti-proxy QR session for any of your assigned TU BCA 2074 subjects in one click.
+                </p>
+              </div>
+              <div class="mt-6 space-y-2.5">
+                <div id="dash-quick-subject-info" class="text-[11px] bg-white/10 border border-white/10 rounded-xl px-3 py-2 text-slate-200 truncate">
+                  Next: Selecting subject...
+                </div>
+                <button data-click="switchView" data-args="'qr'" class="w-full py-2.5 rounded-xl bg-emerald-500 hover:bg-emerald-600 text-white text-sm font-semibold shadow-sm flex items-center justify-center gap-2 transition">
+                  <i data-lucide="play" class="w-4 h-4"></i> Open QR Attendance
+                </button>
+              </div>
+            </div>
+          </div>
+ 
+          <!-- Recent Check-ins Feed -->
+          <div class="bg-white rounded-2xl border border-slate-200/80 p-5 shadow-sm">
+            <div class="flex items-center justify-between mb-4">
+              <div>
+                <h2 class="text-base font-bold text-slate-900">Recent Check-ins (My Subjects)</h2>
+                <p class="text-xs text-slate-500">Latest student attendance logs for your classes</p>
+              </div>
+              <button data-click="switchView" data-args="'reports'" class="text-xs font-semibold text-indigo-600 hover:underline">View full history</button>
+            </div>
+            <div id="recent-checkins-list" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3"></div>
+          </div>
+        </section>
+ 
+        <!-- ==================== VIEW 2: LIVE QR ATTENDANCE ==================== -->
+        <section id="view-qr" class="hidden fade-in space-y-6">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+            <div>
+              <div class="flex items-center gap-2.5">
+                <h1 class="text-2xl font-bold text-slate-900 tracking-tight">Live QR Attendance</h1>
+                <span id="qr-status-badge" class="px-2.5 py-1 rounded-full text-xs font-semibold bg-slate-100 text-slate-600">Standby</span>
+              </div>
+              <p class="text-sm text-slate-500 mt-0.5">Restricted strictly to your assigned TU BCA 2074 Teaching Semesters & Subjects.</p>
+            </div>
+          </div>
+ 
+          <!-- Session Controls -->
+          <div class="bg-white rounded-2xl border border-slate-200/80 p-5 shadow-sm">
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-6 gap-4 items-end">
+              <div>
+                <label class="block text-xs font-semibold text-slate-600 mb-1.5">Semester</label>
+                <select id="qr-sem-select" data-change="populateQRSubjects" class="w-full px-3 py-2.5 rounded-xl border border-slate-200 bg-slate-50 text-sm focus:bg-white focus:border-indigo-500 outline-none"></select>
+              </div>
+              <div class="lg:col-span-2">
+                <label class="block text-xs font-semibold text-slate-600 mb-1.5">Assigned Subject (TU BCA 2074)</label>
+                <select id="qr-sub-select" class="w-full px-3 py-2.5 rounded-xl border border-slate-200 bg-slate-50 text-sm focus:bg-white focus:border-indigo-500 outline-none"></select>
+              </div>
+              <div>
+                <label class="block text-xs font-semibold text-slate-600 mb-1.5">Date</label>
+                <input id="qr-date-input" type="date" class="w-full px-3 py-2.5 rounded-xl border border-slate-200 bg-slate-50 text-sm focus:bg-white focus:border-indigo-500 outline-none" />
+              </div>
+              <div>
+                <label class="block text-xs font-semibold text-slate-600 mb-1.5">Period / Time</label>
+                <select id="qr-period-select" class="w-full px-3 py-2.5 rounded-xl border border-slate-200 bg-slate-50 text-sm focus:bg-white focus:border-indigo-500 outline-none">
+                  <option value="1st (06:30–07:30)">1st (06:30–07:30)</option>
+                  <option value="2nd (07:30–08:30)">2nd (07:30–08:30)</option>
+                  <option value="3rd (08:30–09:30)" selected>3rd (08:30–09:30)</option>
+                  <option value="4th (10:00–11:00)">4th (10:00–11:00)</option>
+                  <option value="5th (11:00–12:00)">5th (11:00–12:00)</option>
+                </select>
+              </div>
+              <div>
+                <label class="block text-xs font-semibold text-slate-600 mb-1.5">Auto-Refresh</label>
+                <select id="qr-interval-select" class="w-full px-3 py-2.5 rounded-xl border border-slate-200 bg-slate-50 text-sm focus:bg-white focus:border-indigo-500 outline-none">
+                  <option value="15" selected>15s</option>
+                  <option value="30">30s</option>
+                  <option value="60">60s</option>
+                  <option value="0">Off</option>
+                </select>
+              </div>
+            </div>
+            <div class="mt-4 pt-4 border-t border-slate-100 flex flex-wrap items-center justify-between gap-3">
+              <p class="text-xs text-slate-500 flex items-center gap-1.5">
+                <i data-lucide="shield-check" class="w-4 h-4 text-emerald-600"></i>
+                Each QR rotation generates a unique anti-proxy token.
+              </p>
+              <div class="flex gap-2">
+                <button id="btn-start-session" data-click="startQRSession" class="px-5 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-semibold shadow-sm shadow-indigo-200 flex items-center gap-2 transition">
+                  <i data-lucide="play" class="w-4 h-4"></i> Start Session
+                </button>
+                <button id="btn-stop-session" data-click="stopQRSession" class="hidden px-5 py-2.5 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-sm font-semibold shadow-sm flex items-center gap-2 transition">
+                  <i data-lucide="square" class="w-4 h-4"></i> Stop Session
+                </button>
+              </div>
+            </div>
+          </div>
+ 
+          <!-- QR Display + Simulate + Live Roster -->
+          <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+            <!-- Left: QR Box -->
+            <div class="lg:col-span-5 bg-white rounded-2xl border border-slate-200/80 p-6 shadow-sm flex flex-col items-center text-center">
+              <div id="qr-inactive-placeholder" class="py-12 flex flex-col items-center justify-center">
+                <div class="w-20 h-20 rounded-2xl bg-indigo-50 text-indigo-500 flex items-center justify-center mb-4">
+                  <i data-lucide="qr-code" class="w-10 h-10"></i>
+                </div>
+                <h3 class="text-lg font-bold text-slate-800">Ready to Take Attendance</h3>
+                <p class="text-sm text-slate-500 mt-1 max-w-xs">Select your semester, subject, and period above, then click <strong>Start Session</strong>.</p>
+              </div>
+ 
+              <div id="qr-active-panel" class="hidden w-full flex flex-col items-center">
+                <div class="flex items-center gap-2 mb-1">
+                  <span class="w-2.5 h-2.5 rounded-full bg-emerald-500 live-dot"></span>
+                  <span id="qr-active-sem-label" class="text-xs font-bold uppercase tracking-wider text-indigo-600">Semester</span>
+                </div>
+                <h3 id="qr-active-sub-label" class="text-base font-bold text-slate-900">Subject Name</h3>
+                <p id="qr-active-meta-label" class="text-xs text-slate-500 mb-3">Date • Period</p>
+ 
+                <div class="p-4 bg-white rounded-2xl border-2 border-indigo-100 shadow-inner mb-4 inline-block">
+                  <div id="qrcode" class="flex items-center justify-center w-[210px] h-[210px]"></div>
+                </div>
+ 
+                <!-- Copyable Join Link / Token -->
+                <div class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 mb-4 flex items-center justify-between gap-2">
+                  <code id="qr-token-text" class="text-xs font-mono font-bold text-indigo-700 truncate">---</code>
+                  <button data-click="copyQRJoinLink" class="text-xs font-semibold text-slate-600 hover:text-indigo-600 px-2 py-1 rounded-lg hover:bg-slate-200/70 transition shrink-0 flex items-center gap-1">
+                    <i data-lucide="copy" class="w-3.5 h-3.5"></i> Copy Link
+                  </button>
+                </div>
+ 
+                <!-- Countdown Bar -->
+                <div id="qr-countdown-wrap" class="w-full mb-5">
+                  <div class="flex items-center justify-between text-xs mb-1.5">
+                    <span class="text-slate-500 font-medium">Next auto-rotation in</span>
+                    <span id="qr-countdown-label" class="font-bold text-indigo-600">15s</span>
+                  </div>
+                  <div class="w-full h-2.5 bg-slate-100 rounded-full overflow-hidden">
+                    <div id="qr-progress-bar" class="h-full bg-indigo-600 rounded-full transition-all duration-1000 ease-linear" style="width: 100%"></div>
+                  </div>
+                </div>
+ 
+                <div class="grid grid-cols-2 gap-2 w-full">
+                  <button data-click="manualRefreshQR" class="px-3 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 border border-slate-200 text-xs font-semibold flex items-center justify-center gap-1.5 transition">
+                    <i data-lucide="refresh-cw" class="w-3.5 h-3.5"></i> Refresh Token
+                  </button>
+                  <button data-click="stopQRSession" class="px-3 py-2 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 text-xs font-semibold flex items-center justify-center gap-1.5 transition">
+                    <i data-lucide="square" class="w-3.5 h-3.5"></i> End Session
+                  </button>
+                </div>
+              </div>
+            </div>
+ 
+            <!-- Right: Simulate Scan + Live Session Roster -->
+            <div class="lg:col-span-7 space-y-6">
+              <!-- Simulate Student Scan -->
+              <div class="bg-white rounded-2xl border border-slate-200/80 p-5 shadow-sm">
+                <h2 class="text-sm font-bold text-slate-900 mb-3 flex items-center gap-2">
+                  <i data-lucide="smartphone" class="w-4 h-4 text-emerald-600"></i>
+                  Simulate Student Scan
+                </h2>
+                <div class="flex flex-col sm:flex-row gap-3">
+                  <select id="sim-student-select" disabled class="flex-1 px-3 py-2.5 rounded-xl border border-slate-200 bg-slate-50 text-sm outline-none disabled:text-slate-400">
+                    <option value="">Start a QR session first...</option>
+                  </select>
+                  <button id="btn-simulate-scan" data-click="simulateStudentScan" disabled class="px-5 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 disabled:bg-slate-200 disabled:text-slate-400 text-white text-sm font-semibold flex items-center justify-center gap-2 transition shadow-sm shrink-0">
+                    <i data-lucide="scan-line" class="w-4 h-4"></i> Simulate Scan
+                  </button>
+                </div>
+              </div>
+ 
+              <!-- Live Session Roster -->
+              <div class="bg-white rounded-2xl border border-slate-200/80 p-5 shadow-sm">
+                <div class="flex flex-wrap items-center justify-between gap-2 pb-3 border-b border-slate-100 mb-3">
+                  <div>
+                    <h2 class="text-base font-bold text-slate-900">Live Session Roster</h2>
+                    <p class="text-xs text-slate-500 mt-0.5">
+                      Present: <strong id="roster-present" class="text-emerald-600">0</strong> &nbsp;|&nbsp;
+                      Late: <strong id="roster-late" class="text-amber-600">0</strong> &nbsp;|&nbsp;
+                      Absent: <strong id="roster-absent" class="text-rose-600">0</strong>
+                    </p>
+                  </div>
+                </div>
+                <div class="overflow-x-auto">
+                  <table class="w-full text-left border-collapse text-sm">
+                    <thead>
+                      <tr class="text-[11px] uppercase tracking-wider text-slate-400 border-b border-slate-100">
+                        <th class="py-2 px-2 font-semibold">Student</th>
+                        <th class="py-2 px-2 font-semibold">Time</th>
+                        <th class="py-2 px-2 font-semibold">Status</th>
+                        <th class="py-2 px-2 font-semibold text-right">Toggle</th>
+                      </tr>
+                    </thead>
+                    <tbody id="live-roster-tbody" class="divide-y divide-slate-100">
+                      <tr><td colspan="4" class="py-10 text-center text-slate-400 text-sm">Start a live QR session to load the semester roster.</td></tr>
+                    </tbody>
+                  </table>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+ 
+        <!-- ==================== VIEW 3: MY STUDENTS (CLASS ROSTER) ==================== -->
+        <section id="view-students" class="hidden fade-in space-y-5">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+            <div>
+              <h1 class="text-2xl font-bold text-slate-900 tracking-tight">My Students (Class Roster)</h1>
+              <p class="text-sm text-slate-500 mt-0.5">Filtered strictly to students enrolled in your assigned Teaching Semesters.</p>
+            </div>
+          </div>
+ 
+          <div class="bg-white rounded-2xl border border-slate-200/80 p-4 shadow-sm flex flex-col sm:flex-row gap-3">
+            <div class="flex-1 relative">
+              <i data-lucide="search" class="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2"></i>
+              <input id="student-search" type="text" placeholder="Search by email, phone, or semester..." data-input="renderMyStudentsTable" class="w-full pl-10 pr-3 py-2 rounded-xl border border-slate-200 bg-slate-50 text-sm focus:bg-white focus:border-indigo-500 outline-none" />
+            </div>
+            <select id="student-sem-filter" data-change="renderMyStudentsTable" class="px-3 py-2 rounded-xl border border-slate-200 bg-slate-50 text-sm outline-none focus:border-indigo-500">
+              <option value="">All My Semesters</option>
+            </select>
+          </div>
+ 
+          <div class="bg-white rounded-2xl border border-slate-200/80 shadow-sm overflow-hidden">
+            <div class="overflow-x-auto">
+              <table class="w-full text-left border-collapse text-sm">
+                <thead class="bg-slate-50/80 border-b border-slate-200 text-[11px] uppercase tracking-wider text-slate-500">
+                  <tr>
+                    <th class="py-3 px-4 font-semibold">Student Email</th>
+                    <th class="py-3 px-4 font-semibold">Phone</th>
+                    <th class="py-3 px-4 font-semibold">Age</th>
+                    <th class="py-3 px-4 font-semibold">Semester</th>
+                    <th class="py-3 px-4 font-semibold">Attendance %</th>
+                    <th class="py-3 px-4 font-semibold">Status</th>
+                    <th class="py-3 px-4 font-semibold text-right">History</th>
+                  </tr>
+                </thead>
+                <tbody id="my-students-tbody" class="divide-y divide-slate-100"></tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+ 
+        <!-- ==================== VIEW 4: ATTENDANCE HISTORY & REPORTS ==================== -->
+        <section id="view-reports" class="hidden fade-in space-y-5">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+            <div>
+              <h1 class="text-2xl font-bold text-slate-900 tracking-tight">Attendance History & Reports</h1>
+              <p class="text-sm text-slate-500 mt-0.5">Filter your class logs, override statuses inline, and export CSV reports.</p>
+            </div>
+            <button data-click="exportReportsCSV" class="px-4 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-semibold shadow-sm flex items-center gap-2 transition self-start sm:self-auto">
+              <i data-lucide="download" class="w-4 h-4"></i> Export CSV
+            </button>
+          </div>
+ 
+          <div class="bg-white rounded-2xl border border-slate-200/80 p-4 shadow-sm grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3">
+            <select id="report-sem-filter" data-change="refreshReportFilters" class="px-3 py-2 rounded-xl border border-slate-200 bg-slate-50 text-sm outline-none focus:border-indigo-500">
+              <option value="">All Semesters</option>
+            </select>
+            <select id="report-sub-filter" data-change="renderReportsTable" class="px-3 py-2 rounded-xl border border-slate-200 bg-slate-50 text-sm outline-none focus:border-indigo-500">
+              <option value="">All Assigned Subjects</option>
+            </select>
+            <input id="report-date-filter" type="date" data-change="renderReportsTable" class="px-3 py-2 rounded-xl border border-slate-200 bg-slate-50 text-sm outline-none focus:border-indigo-500" />
+            <select id="report-status-filter" data-change="renderReportsTable" class="px-3 py-2 rounded-xl border border-slate-200 bg-slate-50 text-sm outline-none focus:border-indigo-500">
+              <option value="">All Statuses</option>
+              <option value="Present">Present</option>
+              <option value="Late">Late</option>
+              <option value="Absent">Absent</option>
+            </select>
+            <button data-click="clearReportFilters" class="px-3 py-2 rounded-xl text-sm font-medium text-slate-600 hover:bg-slate-100 border border-slate-200 transition">
+              Reset Filters
+            </button>
+          </div>
+ 
+          <div class="bg-white rounded-2xl border border-slate-200/80 shadow-sm overflow-hidden">
+            <div class="overflow-x-auto">
+              <table class="w-full text-left border-collapse text-sm">
+                <thead class="bg-slate-50/80 border-b border-slate-200 text-[11px] uppercase tracking-wider text-slate-500">
+                  <tr>
+                    <th class="py-3 px-4 font-semibold">Date</th>
+                    <th class="py-3 px-4 font-semibold">Student Email</th>
+                    <th class="py-3 px-4 font-semibold">Semester</th>
+                    <th class="py-3 px-4 font-semibold">Subject</th>
+                    <th class="py-3 px-4 font-semibold">Time</th>
+                    <th class="py-3 px-4 font-semibold text-right">Status Override</th>
+                  </tr>
+                </thead>
+                <tbody id="reports-tbody" class="divide-y divide-slate-100"></tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+ 
+        <!-- ==================== VIEW 5: MY PROFILE & SYLLABUS ==================== -->
+        <section id="view-profile" class="hidden fade-in space-y-6">
+          <div>
+            <h1 class="text-2xl font-bold text-slate-900 tracking-tight">My Profile & TU BCA 2074 Syllabus</h1>
+            <p class="text-sm text-slate-500 mt-0.5">Update your faculty details and review the semesters and subjects assigned to you.</p>
+          </div>
+ 
+          <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+            <!-- Edit Profile Form -->
+            <div class="lg:col-span-6 bg-white rounded-2xl border border-slate-200/80 p-6 shadow-sm">
+              <h2 class="text-base font-bold text-slate-900 mb-4 flex items-center gap-2">
+                <i data-lucide="user-pen" class="w-4 h-4 text-indigo-600"></i> Edit Faculty Profile
+              </h2>
+              <form id="profile-form" data-submit="saveTeacherProfile" data-args="event" class="space-y-4">
+                <div>
+                  <label class="block text-xs font-semibold text-slate-600 mb-1">Full Name</label>
+                  <input id="prof-name" type="text" maxlength="100" required class="w-full px-3 py-2.5 rounded-xl border border-slate-200 bg-slate-50 text-sm focus:bg-white focus:border-indigo-500 outline-none" />
+                </div>
+                <div>
+                  <label class="block text-xs font-semibold text-slate-600 mb-1">Email Address (Read-only)</label>
+                  <input id="prof-email" type="email" readonly class="w-full px-3 py-2.5 rounded-xl border border-slate-200 bg-slate-100 text-slate-500 text-sm outline-none cursor-not-allowed" />
+                </div>
+                <div class="grid grid-cols-2 gap-3">
+                  <div>
+                    <label class="block text-xs font-semibold text-slate-600 mb-1">Phone Number</label>
+                    <input id="prof-phone" type="tel" maxlength="20" class="w-full px-3 py-2.5 rounded-xl border border-slate-200 bg-slate-50 text-sm focus:bg-white focus:border-indigo-500 outline-none" />
+                  </div>
+                  <div>
+                    <label class="block text-xs font-semibold text-slate-600 mb-1">Age</label>
+                    <input id="prof-age" type="number" min="18" max="100" class="w-full px-3 py-2.5 rounded-xl border border-slate-200 bg-slate-50 text-sm focus:bg-white focus:border-indigo-500 outline-none" />
+                  </div>
+                </div>
+                <div>
+                  <label class="block text-xs font-semibold text-slate-600 mb-2">Assigned Teaching Semesters</label>
+                  <div id="prof-sems-grid" class="grid grid-cols-2 sm:grid-cols-4 gap-2"></div>
+                </div>
+                <div>
+                  <label class="block text-xs font-semibold text-slate-600 mb-2">Assigned Subjects (TU BCA 2074)</label>
+                  <div id="prof-subjects-box" class="p-3.5 rounded-xl border border-slate-200 bg-slate-50 max-h-64 overflow-y-auto space-y-2 text-xs"></div>
+                  <p class="mt-2 text-[11px] text-slate-500">Course assignments are managed by your administrator.</p>
+                </div>
+                <div>
+                  <label class="block text-xs font-semibold text-slate-600 mb-1">Bio</label>
+                  <textarea id="prof-bio" rows="3" maxlength="2000" placeholder="Short teaching bio, specialization, or office hours..." class="w-full px-3 py-2.5 rounded-xl border border-slate-200 bg-slate-50 text-sm focus:bg-white focus:border-indigo-500 outline-none"></textarea>
+                </div>
+                <div class="pt-2 flex justify-end">
+                  <button type="submit" class="px-5 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-semibold shadow-sm flex items-center gap-2 transition">
+                    <i data-lucide="save" class="w-4 h-4"></i> Save Profile
+                  </button>
+                </div>
+              </form>
+            </div>
+            <div class="lg:col-span-6 bg-white rounded-2xl border border-slate-200/80 p-6 shadow-sm">
+              <h2 class="text-base font-bold text-slate-900 mb-4 flex items-center gap-2"><i data-lucide="graduation-cap" class="w-4 h-4 text-indigo-600"></i> TU BCA 2074 Curriculum</h2>
+              <div id="full-syllabus-semesters" class="grid grid-cols-1 sm:grid-cols-2 gap-3"></div>
+            </div>
+          </div>
+        </section>
+      </main>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL: STUDENT ATTENDANCE HISTORY ==================== -->
+  <div id="student-history-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/60 backdrop-blur-sm p-4">
+    <div class="bg-white rounded-2xl shadow-xl border border-slate-200 w-full max-w-lg overflow-hidden fade-in">
+      <div class="px-5 py-4 border-b border-slate-100 flex items-center justify-between">
+        <div>
+          <h3 id="sh-modal-title" class="text-base font-bold text-slate-900">Student History</h3>
+          <p id="sh-modal-subtitle" class="text-xs text-slate-500">Attendance logs for your assigned subjects</p>
+        </div>
+        <button data-click="closeStudentHistoryModal" class="w-8 h-8 rounded-lg text-slate-400 hover:bg-slate-100 flex items-center justify-center"><i data-lucide="x" class="w-4 h-4"></i></button>
+      </div>
+      <div id="sh-modal-body" class="p-5 max-h-96 overflow-y-auto space-y-2.5"></div>
+      <div class="px-5 py-3 bg-slate-50 border-t border-slate-100 flex justify-end">
+        <button data-click="closeStudentHistoryModal" class="px-4 py-2 rounded-xl bg-white border border-slate-200 text-slate-700 text-sm font-semibold hover:bg-slate-100">Close</button>
+      </div>
+    </div>
+  </div>
+ 
+  <!-- ==================== SCRIPT ==================== -->
+  <script>
+    // Official TU BCA Nepal Syllabus 2074 with Course Codes & Credit Hours
+    const TU_BCA_SYLLABUS = {
+      '1st Semester': [
+        { code: 'CACS101', name: 'Computer Fundamentals & Applications', credits: 4 },
+        { code: 'CACO102', name: 'Society and Technology', credits: 3 },
+        { code: 'CAEN103', name: 'English I', credits: 3 },
+        { code: 'CAMT104', name: 'Mathematics I', credits: 3 },
+        { code: 'CACS105', name: 'Digital Logic', credits: 3 }
+      ],
+      '2nd Semester': [
+        { code: 'CACS151', name: 'C Programming', credits: 4 },
+        { code: 'CAAC152', name: 'Financial Accounting', credits: 3 },
+        { code: 'CAEN153', name: 'English II', credits: 3 },
+        { code: 'CAMT154', name: 'Mathematics II', credits: 3 },
+        { code: 'CACS155', name: 'Microprocessor and Computer Architecture', credits: 3 }
+      ],
+      '3rd Semester': [
+        { code: 'CACS201', name: 'Data Structures and Algorithms', credits: 3 },
+        { code: 'CAST202', name: 'Probability and Statistics', credits: 3 },
+        { code: 'CACS203', name: 'System Analysis and Design', credits: 3 },
+        { code: 'CACS204', name: 'OOP in Java', credits: 3 },
+        { code: 'CACS205', name: 'Web Technology', credits: 3 }
+      ],
+      '4th Semester': [
+        { code: 'CACS251', name: 'Operating System', credits: 3 },
+        { code: 'CACS252', name: 'Numerical Methods', credits: 3 },
+        { code: 'CACS253', name: 'Software Engineering', credits: 3 },
+        { code: 'CACS254', name: 'Scripting Language', credits: 3 },
+        { code: 'CACS255', name: 'Database Management System', credits: 3 },
+        { code: 'CAPJ256', name: 'Project I', credits: 2 }
+      ],
+      '5th Semester': [
+        { code: 'CACS301', name: 'MIS and E-Business', credits: 3 },
+        { code: 'CACS302', name: 'DotNet Technology', credits: 3 },
+        { code: 'CACS303', name: 'Computer Networking', credits: 3 },
+        { code: 'CAMG304', name: 'Introduction to Management', credits: 3 },
+        { code: 'CACS305', name: 'Computer Graphics and Animation', credits: 3 }
+      ],
+      '6th Semester': [
+        { code: 'CACS351', name: 'Mobile Programming', credits: 3 },
+        { code: 'CACS352', name: 'Distributed System', credits: 3 },
+        { code: 'CAEC353', name: 'Applied Economics', credits: 3 },
+        { code: 'CACS354', name: 'Advanced Java Programming', credits: 3 },
+        { code: 'CACS355', name: 'Network Programming', credits: 3 },
+        { code: 'CAPJ356', name: 'Project II', credits: 2 }
+      ],
+      '7th Semester': [
+        { code: 'CACS401', name: 'Cyber Law and Professional Ethics', credits: 3 },
+        { code: 'CACS402', name: 'Cloud Computing', credits: 3 },
+        { code: 'CAIN403', name: 'Internship', credits: 3 },
+        { code: 'CACS404', name: 'Elective I', credits: 3 },
+        { code: 'CACS405', name: 'Elective II', credits: 3 }
+      ],
+      '8th Semester': [
+        { code: 'CAOR451', name: 'Operations Research', credits: 3 },
+        { code: 'CAPJ452', name: 'Project III', credits: 6 },
+        { code: 'CACS453', name: 'Elective III', credits: 3 },
+        { code: 'CACS454', name: 'Elective IV', credits: 3 }
+      ]
+    };
+ 
+    const SEMESTERS = Object.keys(TU_BCA_SYLLABUS);
+    const TODAY = new Date().toISOString().split('T')[0];
+ 
+    const state = { teachers: [], students: [], logs: [], courses: [], enrollments: [], activeSessions: [] };
+    let currentTeacherId = null;
+    let trendChart = null;
+    const qrSession = { active: false, id: null, semester: '', subject: '', date: TODAY, intervalSec: 15, remainingSec: 15, timerId: null, token: '', rosterMap: {} };
+    const API_BASE_URL = ['localhost', '127.0.0.1'].includes(window.location.hostname)
+      ? 'http://localhost:8080'
+      : 'https://smart-attendance-1d1r.onrender.com';
+
+    async function apiRequest(path, method = 'GET', body = undefined) {
+      const response = await fetch(`${API_BASE_URL}${path}`, {
+        method,
+        headers: { Authorization: `Bearer ${localStorage.getItem('jwt_token') || ''}`, ...(body === undefined ? {} : { 'Content-Type': 'application/json' }) },
+        ...(body === undefined ? {} : { body: JSON.stringify(body) })
+      });
+      const json = response.headers.get('content-type')?.includes('application/json');
+      const result = json ? await response.json().catch(() => null) : null;
+      if (response.status === 401 || response.status === 403) {
+        localStorage.removeItem('jwt_token'); localStorage.removeItem('user_info');
+        window.location.replace('login.html');
+        throw new Error('Teacher access is unavailable. Sign in again with your teacher account.');
+      }
+      if (!response.ok) throw new Error(result?.message || `Request failed (${response.status})`);
+      return result;
+    }
+    const apiGet = path => apiRequest(path);
+    const apiPost = (path, body) => apiRequest(path, 'POST', body);
+    const apiPut = (path, body) => apiRequest(path, 'PUT', body);
+
+    function semesterLabel(value) {
+      if (!value) return '';
+      if (String(value).includes('Semester')) return String(value);
+      const n = Number.parseInt(String(value).match(/\d+/)?.[0] || '', 10);
+      return n ? `${n}${n === 1 ? 'st' : n === 2 ? 'nd' : n === 3 ? 'rd' : 'th'} Semester` : String(value);
+    }
+
+    async function refreshTeacherData() {
+      const data = await apiGet('/api/teacher-portal/me');
+      const teacher = data.teacher;
+      const courses = data.courses || [];
+      state.courses = courses;
+      state.enrollments = data.enrollments || [];
+      state.activeSessions = data.activeSessions || [];
+      const taughtSemesters = [...new Set(courses.map(course => semesterLabel(course.semester)).filter(Boolean))];
+      state.teachers = [{ id: String(teacher.id), userId: teacher.id,
+        name: teacher.fullName || teacher.username, email: teacher.email, phone: teacher.phoneNumber || '',
+        age: teacher.age ?? '', bio: teacher.bio || '', teachingSemesters: taughtSemesters,
+        subjects: courses.map(course => course.name), status: 'Active' }];
+      currentTeacherId = String(teacher.id);
+      const courseById = new Map(courses.map(course => [course.id, course]));
+      state.students = (data.students || []).map(student => ({
+        id: student.id, studentId: student.id, name: student.name, email: student.email,
+        phone: student.phoneNumber || '', age: student.age ?? '', semester: semesterLabel(student.semester), status: 'Active'
+      }));
+      const studentById = new Map(state.students.map(student => [student.id, student]));
+      const enrollmentById = new Map(state.enrollments.map(enrollment => [enrollment.id, enrollment]));
+      state.logs = (data.attendance || []).map(record => {
+        const enrollment = enrollmentById.get(record.enrollmentId);
+        const course = courseById.get(enrollment?.courseId);
+        const student = studentById.get(enrollment?.studentId);
+        const rawStatus = String(record.status || '').toLowerCase();
+        return { id: record.id, enrollmentId: record.enrollmentId, courseId: course?.id,
+          studentEmail: student?.email || 'Unknown student', date: record.attendanceDate,
+          semester: semesterLabel(course?.semester), subject: course?.name || 'Unknown course', time: '—',
+          status: rawStatus === 'present' ? 'Present' : rawStatus === 'late' ? 'Late' : 'Absent' };
+      }).sort((a, b) => String(b.date).localeCompare(String(a.date)));
+    }
+
+    function getCourseMeta(subjectName) {
+      const assigned = state.courses.find(course => course.name === subjectName);
+      for (const sem of SEMESTERS) {
+        const syllabusCourse = TU_BCA_SYLLABUS[sem].find(course => course.name === subjectName);
+        if (syllabusCourse) return { ...syllabusCourse, code: assigned?.code || syllabusCourse.code, semester: semesterLabel(assigned?.semester) || sem };
+      }
+      return { code: assigned?.code || 'BCA2074', name: subjectName, credits: 3, semester: semesterLabel(assigned?.semester) || 'General' };
+    }
+
+    function getMyStudents() { return state.students; }
+    function getMyLogs() { return state.logs; }
+
+    window.onload = async function () {
+      let sessionUser = null;
+      try { sessionUser = JSON.parse(localStorage.getItem('user_info') || 'null'); } catch (error) {}
+      if (!localStorage.getItem('jwt_token') || sessionUser?.role !== 'TEACHER') { window.location.replace('login.html'); return; }
+      document.getElementById('sidebar-session-id').textContent = sessionUser.email || sessionUser.username || 'Teacher session';
+      try {
+        await refreshTeacherData();
+        document.getElementById('qr-date-input').value = TODAY;
+        document.getElementById('qr-date-input').min = TODAY;
+        document.getElementById('qr-date-input').max = TODAY;
+        initTrendChart(); refreshAllTeacherUI(); switchView('dashboard'); lucide.createIcons();
+        if (state.activeSessions.length) await resumeActiveQRSession(state.activeSessions[0]);
+      } catch (error) { showToast(error.message || 'Could not load teacher data from the backend.', 'error'); }
+    };
+
+    function resetTeacherSession() { signOutTeacher(); }
+    function clearAccessDenied403() {
+      document.getElementById('access-denied-403')?.classList.add('hidden');
+      switchView('dashboard');
+    }
+    async function signOutTeacher() {
+      if (qrSession.timerId) clearInterval(qrSession.timerId);
+      if (qrSession.active && qrSession.id) { try { await apiPut(`/api/attendance/sessions/${qrSession.id}/end`, {}); } catch (error) {} }
+      localStorage.removeItem('jwt_token'); localStorage.removeItem('user_info');
+      window.location.replace('login.html');
+    }
+
+    function getCurrentTeacher() {
+      return state.teachers.find(teacher => teacher.id === currentTeacherId) || state.teachers[0] || null;
+    }
+
+    function refreshAllTeacherUI() {
+      const t = getCurrentTeacher();
+      const displayName = t.name || t.email.split('@')[0];
+      const initials = displayName.split(' ').map(w => w[0]).join('').slice(0, 2).toUpperCase();
+ 
+      document.getElementById('sidebar-avatar').textContent = initials;
+      document.getElementById('sidebar-teacher-name').textContent = displayName;
+      document.getElementById('sidebar-teacher-sems').textContent = (t.teachingSemesters || []).map(s => s.replace(' Semester', '')).join(', ') || 'TU BCA 2074';
+ 
+      document.getElementById('header-teacher-name').textContent = displayName;
+      document.getElementById('header-teacher-email').textContent = t.email;
+      document.getElementById('header-teacher-badges').innerHTML = [
+        ...(t.teachingSemesters || []).map(s => `<span class="px-2 py-0.5 rounded-full text-[10px] font-semibold bg-indigo-50 text-indigo-700 border border-indigo-100">${s}</span>`),
+        ...(t.subjects || []).slice(0, 3).map(sub => `<span class="px-2 py-0.5 rounded-full text-[10px] font-semibold bg-slate-100 text-slate-700">${getCourseMeta(sub).code}</span>`)
+      ].join('');
+ 
+      document.getElementById('dash-greeting').textContent = `Welcome back, ${displayName}`;
+ 
+      populateTeacherDropdowns();
+      renderKPIs();
+      renderTodaySchedule();
+      renderRecentCheckins();
+      renderMyStudentsTable();
+      renderReportsTable();
+      renderSubjectsView();
+      renderProfileView();
+      updateTrendChart();
+      lucide.createIcons();
+    }
+ 
+    function populateTeacherDropdowns() {
+      const t = getCurrentTeacher();
+      const sems = t.teachingSemesters || [];
+      const semOpts = sems.length ? sems.map(s => `<option value="${s}">${s}</option>`).join('') : '<option value="">No assigned semesters</option>';
+      document.getElementById('qr-sem-select').disabled = sems.length === 0;
+ 
+      document.getElementById('qr-sem-select').innerHTML = semOpts;
+      document.getElementById('student-sem-filter').innerHTML = `<option value="">All My Semesters</option>` + semOpts;
+      document.getElementById('report-sem-filter').innerHTML = `<option value="">All Semesters</option>` + semOpts;
+ 
+      populateQRSubjects();
+      populateReportSubjects();
+    }
+ 
+    function populateQRSubjects() {
+      const t = getCurrentTeacher();
+      const sem = document.getElementById('qr-sem-select').value;
+      const semCourses = state.courses.filter(course => semesterLabel(course.semester) === sem).map(course => course.name);
+      const assigned = (t.subjects || []).filter(sub => semCourses.includes(sub));
+      const list = assigned;
+      document.getElementById('qr-sub-select').innerHTML = list.length ? list.map(s => `<option value="${s}">${getCourseMeta(s).code} — ${s}</option>`).join('') : '<option value="">No assigned subjects</option>';
+      document.getElementById('btn-start-session').disabled = list.length === 0;
+    }
+ 
+    function populateReportSubjects() {
+      const t = getCurrentTeacher();
+      const sem = document.getElementById('report-sem-filter').value;
+      const subs = (t.subjects || []).filter(s => !sem || getCourseMeta(s).semester === sem);
+      document.getElementById('report-sub-filter').innerHTML = `<option value="">All Assigned Subjects</option>` + subs.map(s => `<option value="${s}">${getCourseMeta(s).code} — ${s}</option>`).join('');
+    }
+ 
+    function switchView(viewName) {
+      document.querySelectorAll('main > section').forEach(s => s.classList.add('hidden'));
+      const el = document.getElementById(`view-${viewName}`);
+      if (el) el.classList.remove('hidden');
+ 
+      document.querySelectorAll('.nav-btn').forEach(btn => {
+        const active = btn.dataset.nav === viewName;
+        btn.className = active
+          ? 'nav-btn w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-semibold transition bg-indigo-600 text-white shadow-sm'
+          : 'nav-btn w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-medium transition text-slate-300 hover:bg-slate-800 hover:text-white';
+      });
+      toggleMobileSidebar(false);
+    }
+ 
+    function toggleMobileSidebar(open) {
+      document.getElementById('sidebar').classList.toggle('-translate-x-full', !open);
+      document.getElementById('sidebar-backdrop').classList.toggle('hidden', !open);
+    }
+ 
+    function renderKPIs() {
+      const t = getCurrentTeacher();
+      const myStudents = getMyStudents();
+      const myLogs = getMyLogs();
+      const todayLogs = myLogs.filter(l => l.date === TODAY);
+      const attended = myLogs.filter(l => l.status === 'Present' || l.status === 'Late').length;
+      const rate = myLogs.length ? Math.round((attended / myLogs.length) * 100) : 0;
+ 
+      document.getElementById('kpi-students').textContent = myStudents.length;
+      document.getElementById('nav-student-count').textContent = myStudents.length;
+      document.getElementById('kpi-sem-count').textContent = `${(t.teachingSemesters || []).length} semesters`;
+      document.getElementById('kpi-rate').textContent = `${rate}%`;
+      document.getElementById('kpi-subjects').textContent = `${(t.subjects || []).length} subjects`;
+      document.getElementById('kpi-sessions').textContent = (state.activeSessions?.length || 0) + (qrSession.active && !(state.activeSessions || []).some(session => session.id === qrSession.id) ? 1 : 0);
+      document.getElementById('kpi-today').textContent = todayLogs.length;
+ 
+      const pill = document.getElementById('kpi-session-pill');
+      pill.textContent = qrSession.active ? 'LIVE' : 'Standby';
+      pill.className = qrSession.active
+        ? 'text-xs font-semibold text-emerald-700 bg-emerald-100 px-2 py-0.5 rounded-full'
+        : 'text-xs font-semibold text-slate-500 bg-slate-100 px-2 py-0.5 rounded-full';
+    }
+ 
+    function renderTodaySchedule() {
+      const t = getCurrentTeacher();
+      const subs = t.subjects || [];
+      const el = document.getElementById('today-schedule-list');
+      if (!subs.length) {
+        el.innerHTML = `<p class="text-xs text-slate-400 py-6 text-center">No subjects assigned yet.</p>`;
+        return;
+      }
+      el.innerHTML = subs.map((sub, i) => {
+        const meta = getCourseMeta(sub);
+        const slot = 'Schedule not set';
+        return `
+          <div class="p-3 rounded-xl border border-slate-100 bg-slate-50/80 flex items-center justify-between gap-2">
+            <div class="min-w-0">
+              <p class="text-xs font-bold text-slate-800 truncate">${meta.code} • ${sub}</p>
+              <p class="text-[11px] text-slate-500">${meta.semester} • ${slot}</p>
+            </div>
+            <button data-click="quickStartQR" data-semester="${meta.semester}" data-subject="${sub}" class="px-2.5 py-1.5 rounded-lg bg-indigo-600 hover:bg-indigo-700 text-white text-[11px] font-semibold shrink-0 transition">
+              Start QR
+            </button>
+          </div>
+        `;
+      }).join('');
+    }
+ 
+    function quickStartQR(semester, subject) {
+      switchView('qr');
+      const semSel = document.getElementById('qr-sem-select');
+      if ([...semSel.options].some(o => o.value === semester)) semSel.value = semester;
+      populateQRSubjects();
+      const subSel = document.getElementById('qr-sub-select');
+      if ([...subSel.options].some(o => o.value === subject)) subSel.value = subject;
+      startQRSession();
+    }
+ 
+    function renderRecentCheckins() {
+      const logs = getMyLogs().slice(0, 6);
+      const el = document.getElementById('recent-checkins-list');
+      if (!logs.length) {
+        el.innerHTML = `<p class="text-xs text-slate-400 col-span-full py-4 text-center">No recent check-ins for your subjects.</p>`;
+        return;
+      }
+      el.innerHTML = logs.map(l => `
+        <div class="p-3 rounded-xl border border-slate-100 bg-slate-50/70 flex items-center justify-between gap-2">
+          <div class="min-w-0">
+            <p class="text-xs font-semibold text-slate-800 truncate">${l.studentEmail}</p>
+            <p class="text-[11px] text-slate-500 truncate">${getCourseMeta(l.subject).code} • ${l.time}</p>
+          </div>
+          ${statusBadge(l.status)}
+        </div>
+      `).join('');
+    }
+ 
+    function initTrendChart() {
+      trendChart = new Chart(document.getElementById('trendChart').getContext('2d'), {
+        type: 'bar',
+        data: {
+          labels: ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Today'],
+          datasets: [
+            { label: 'Present', data: [14, 16, 15, 17, 14, 12, 0], backgroundColor: '#10b981', borderRadius: 6 },
+            { label: 'Late', data: [2, 1, 2, 1, 2, 1, 0], backgroundColor: '#f59e0b', borderRadius: 6 },
+            { label: 'Absent', data: [1, 2, 1, 1, 2, 2, 0], backgroundColor: '#f43f5e', borderRadius: 6 }
+          ]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: { legend: { position: 'bottom', labels: { boxWidth: 10, usePointStyle: true } } },
+          scales: { x: { stacked: true, grid: { display: false } }, y: { stacked: true, beginAtZero: true } }
+        }
+      });
+    }
+ 
+    function updateTrendChart() {
+      if (!trendChart) return;
+      const days = Array.from({ length: 7 }, (_, index) => {
+        const date = new Date(); date.setDate(date.getDate() - (6 - index));
+        return date.toISOString().split('T')[0];
+      });
+      trendChart.data.labels = days.map((date, index) => index === 6 ? 'Today' : `Day ${index + 1}`);
+      trendChart.data.datasets.forEach(dataset => {
+        dataset.data = days.map(date => getMyLogs().filter(log => log.date === date && log.status === dataset.label).length);
+      });
+      trendChart.update();
+    }
+ 
+    // ---------- QR ATTENDANCE ----------
+    function generateToken() {
+      return `BCA74-${Math.random().toString(36).substring(2, 8).toUpperCase()}-${Date.now().toString().slice(-4)}`;
+    }
+ 
+    function renderQRCode(token = qrSession.token) {
+      const box = document.getElementById('qrcode'); box.innerHTML = '';
+      qrSession.token = token;
+      document.getElementById('qr-token-text').textContent = token;
+      const scanUrl = new URL('scan.html', window.location.href); scanUrl.searchParams.set('token', token);
+      new QRCode(box, { text: scanUrl.toString(), width: 196, height: 196, colorDark: '#0f172a', colorLight: '#ffffff', correctLevel: QRCode.CorrectLevel.H });
+    }
+
+    async function startQRSession() {
+      if (qrSession.active) await stopQRSession();
+      qrSession.semester = document.getElementById('qr-sem-select').value;
+      qrSession.subject = document.getElementById('qr-sub-select').value;
+      qrSession.date = TODAY;
+      qrSession.intervalSec = parseInt(document.getElementById('qr-interval-select').value, 10) || 15;
+      qrSession.remainingSec = qrSession.intervalSec;
+      const course = state.courses.find(item => semesterLabel(item.semester) === qrSession.semester && item.name === qrSession.subject);
+      if (!course) { showToast('No assigned course is available for this semester and subject.', 'error'); return; }
+      let session;
+      try { session = await apiPost('/api/attendance/sessions', { courseId: course.id, title: `${qrSession.semester} — ${qrSession.subject}`, durationMinutes: 30 }); }
+      catch (error) { showToast(error.message, 'error'); return; }
+      qrSession.id = session.id; qrSession.courseId = course.id; qrSession.active = true; qrSession.rosterMap = {};
+      const enrolledStudents = state.students.filter(student => state.enrollments.some(enrollment => enrollment.studentId === student.studentId && enrollment.courseId === course.id));
+      enrolledStudents.forEach(student => {
+        const enrollment = state.enrollments.find(item => item.studentId === student.studentId && item.courseId === course.id);
+        const existing = state.logs.find(log => log.date === TODAY && log.enrollmentId === enrollment?.id);
+        qrSession.rosterMap[student.email] = { status: existing?.status || 'Absent', time: existing?.time || '—' };
+      });
+      document.getElementById('qr-inactive-placeholder').classList.add('hidden');
+      document.getElementById('qr-active-panel').classList.remove('hidden');
+      document.getElementById('qr-active-sem-label').textContent = qrSession.semester;
+      document.getElementById('qr-active-sub-label').textContent = qrSession.subject;
+      document.getElementById('qr-status-badge').textContent = 'LIVE QR';
+      document.getElementById('qr-status-badge').className = 'px-2.5 py-1 rounded-full text-xs font-bold bg-emerald-100 text-emerald-700';
+      document.getElementById('sidebar-live-badge').classList.remove('hidden');
+      const simSelect = document.getElementById('sim-student-select'); const simButton = document.getElementById('btn-simulate-scan');
+      simSelect.disabled = enrolledStudents.length === 0; simButton.disabled = enrolledStudents.length === 0;
+      simSelect.innerHTML = enrolledStudents.length ? enrolledStudents.map(student => `<option value="${student.email}">${student.email}</option>`).join('') : '<option value="">No enrolled students</option>';
+      state.activeSessions.push(session);
+      renderQRCode(session.token); updateCountdownUI(); renderLiveRoster(); renderKPIs();
+      qrSession.timerId = setInterval(() => {
+        qrSession.remainingSec--;
+        if (qrSession.remainingSec <= 0) { manualRefreshQR(); qrSession.remainingSec = qrSession.intervalSec; }
+        updateCountdownUI();
+      }, 1000);
+      showToast(`Started QR for ${qrSession.subject}`, 'success');
+    }
+
+    async function resumeActiveQRSession(session) {
+      const course = state.courses.find(item => item.id === session.courseId);
+      if (!course) return;
+      try {
+        const refreshed = await apiPost(`/api/attendance/sessions/${session.id}/refresh`, {});
+        qrSession.id = session.id; qrSession.courseId = course.id; qrSession.semester = semesterLabel(course.semester);
+        qrSession.subject = course.name; qrSession.active = true; qrSession.intervalSec = 15; qrSession.remainingSec = 15; qrSession.rosterMap = {};
+        const enrolled = state.students.filter(student => state.enrollments.some(enrollment => enrollment.studentId === student.studentId && enrollment.courseId === course.id));
+        enrolled.forEach(student => {
+          const enrollment = state.enrollments.find(item => item.studentId === student.studentId && item.courseId === course.id);
+          const record = state.logs.find(log => log.date === TODAY && log.enrollmentId === enrollment?.id);
+          qrSession.rosterMap[student.email] = { status: record?.status || 'Absent', time: record?.time || '—' };
+        });
+        document.getElementById('qr-sem-select').value = qrSession.semester; populateQRSubjects();
+        document.getElementById('qr-sub-select').value = qrSession.subject;
+        document.getElementById('qr-inactive-placeholder').classList.add('hidden'); document.getElementById('qr-active-panel').classList.remove('hidden');
+        document.getElementById('qr-active-sem-label').textContent = qrSession.semester; document.getElementById('qr-active-sub-label').textContent = qrSession.subject;
+        document.getElementById('qr-status-badge').textContent = 'LIVE QR';
+        document.getElementById('qr-status-badge').className = 'px-2.5 py-1 rounded-full text-xs font-bold bg-emerald-100 text-emerald-700';
+        document.getElementById('sidebar-live-badge').classList.remove('hidden');
+        const select = document.getElementById('sim-student-select'); const button = document.getElementById('btn-simulate-scan');
+        select.disabled = enrolled.length === 0; button.disabled = enrolled.length === 0;
+        select.innerHTML = enrolled.length ? enrolled.map(student => `<option value="${student.email}">${student.email}</option>`).join('') : '<option value="">No enrolled students</option>';
+        renderQRCode(refreshed.token); updateCountdownUI(); renderLiveRoster(); renderKPIs();
+        qrSession.timerId = setInterval(() => { qrSession.remainingSec--; if (qrSession.remainingSec <= 0) { manualRefreshQR(); qrSession.remainingSec = qrSession.intervalSec; } updateCountdownUI(); }, 1000);
+      } catch (error) { showToast(`Could not resume QR session: ${error.message}`, 'warning'); }
+    }
+
+    function updateCountdownUI() {
+      document.getElementById('qr-countdown-label').textContent = `${qrSession.remainingSec}s`;
+      const pct = (qrSession.remainingSec / qrSession.intervalSec) * 100;
+      document.getElementById('qr-progress-bar').style.width = `${pct}%`;
+    }
+ 
+    async function manualRefreshQR() {
+      if (!qrSession.active) return;
+      try {
+        const session = await apiPost(`/api/attendance/sessions/${qrSession.id}/refresh`, {});
+        renderQRCode(session.token); qrSession.remainingSec = qrSession.intervalSec; updateCountdownUI();
+      } catch (error) { showToast(error.message, 'error'); }
+    }
+
+    async function stopQRSession() {
+      if (qrSession.timerId) clearInterval(qrSession.timerId);
+      if (qrSession.id) {
+        try { await apiPut(`/api/attendance/sessions/${qrSession.id}/end`, {}); }
+        catch (error) { showToast(error.message, 'error'); return; }
+      }
+      qrSession.active = false;
+      state.activeSessions = (state.activeSessions || []).filter(session => session.id !== qrSession.id);
+      document.getElementById('qr-active-panel').classList.add('hidden');
+      document.getElementById('qr-inactive-placeholder').classList.remove('hidden');
+      document.getElementById('qr-status-badge').textContent = 'Standby';
+      document.getElementById('qr-status-badge').className = 'px-2.5 py-1 rounded-full text-xs font-semibold bg-slate-100 text-slate-600';
+      document.getElementById('sidebar-live-badge').classList.add('hidden');
+      document.getElementById('sim-student-select').disabled = true;
+      document.getElementById('btn-simulate-scan').disabled = true;
+      renderKPIs(); showToast('QR session stopped', 'success');
+    }
+
+    function copyQRJoinLink() {
+      const scanUrl = new URL('scan.html', window.location.href);
+      scanUrl.searchParams.set('token', qrSession.token);
+      copyToClipboard(scanUrl.toString());
+      showToast('Student attendance link copied!', 'info');
+    }
+ 
+    function simulateStudentScan() {
+      if (!qrSession.active) return;
+      const email = document.getElementById('sim-student-select').value;
+      if (email) setRosterStatus(email, 'Present', true);
+    }
+ 
+    async function setRosterStatus(email, status, fromQR = false) {
+      const student = state.students.find(item => item.email.toLowerCase() === email.toLowerCase());
+      const enrollment = state.enrollments.find(item => item.studentId === student?.studentId && item.courseId === qrSession.courseId);
+      if (!enrollment) { showToast('This student is not enrolled in your selected course.', 'error'); return; }
+      const existing = state.logs.find(log => log.date === qrSession.date && log.enrollmentId === enrollment.id);
+      try {
+        const payload = { enrollmentId: enrollment.id, attendanceDate: qrSession.date, status: status.toUpperCase() };
+        if (existing) await apiPut(`/api/teacher-portal/me/attendance/${existing.id}`, payload);
+        else await apiPost('/api/teacher-portal/me/attendance', payload);
+        qrSession.rosterMap[email] = { status, time: status === 'Absent' ? '—' : new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }) };
+        await refreshTeacherData(); renderLiveRoster(); renderKPIs(); updateTrendChart(); renderRecentCheckins(); renderReportsTable(); renderMyStudentsTable();
+        showToast(`${email} marked ${status}${fromQR ? ' via QR' : ''}`, status === 'Present' ? 'success' : 'warning');
+      } catch (error) { showToast(error.message, 'error'); }
+    }
+
+    function renderLiveRoster() {
+      const tbody = document.getElementById('live-roster-tbody');
+      const emails = Object.keys(qrSession.rosterMap);
+      let p = 0, l = 0, a = 0;
+      emails.forEach(e => {
+        const st = qrSession.rosterMap[e].status;
+        if (st === 'Present') p++;
+        else if (st === 'Late') l++;
+        else a++;
+      });
+      document.getElementById('roster-present').textContent = p;
+      document.getElementById('roster-late').textContent = l;
+      document.getElementById('roster-absent').textContent = a;
+ 
+      if (!emails.length) {
+        tbody.innerHTML = `<tr><td colspan="4" class="py-8 text-center text-slate-400 text-xs">No students in ${qrSession.semester}.</td></tr>`;
+        return;
+      }
+      tbody.innerHTML = emails.map(email => {
+        const entry = qrSession.rosterMap[email];
+        return `
+          <tr class="hover:bg-slate-50">
+            <td class="py-2.5 px-2 text-xs font-semibold text-slate-800">${email}</td>
+            <td class="py-2.5 px-2 text-xs text-slate-500">${entry.time}</td>
+            <td class="py-2.5 px-2">${statusBadge(entry.status)}</td>
+            <td class="py-2.5 px-2 text-right space-x-1 whitespace-nowrap">
+              <button data-click="setRosterStatus" data-args="'${email}', 'Present'" class="px-2 py-1 rounded-lg text-[11px] font-semibold border ${entry.status === 'Present' ? 'bg-emerald-600 text-white border-emerald-600' : 'border-slate-200 text-slate-600 hover:bg-emerald-50'}">P</button>
+              <button data-click="setRosterStatus" data-args="'${email}', 'Late'" class="px-2 py-1 rounded-lg text-[11px] font-semibold border ${entry.status === 'Late' ? 'bg-amber-500 text-white border-amber-500' : 'border-slate-200 text-slate-600 hover:bg-amber-50'}">L</button>
+              <button data-click="setRosterStatus" data-args="'${email}', 'Absent'" class="px-2 py-1 rounded-lg text-[11px] font-semibold border ${entry.status === 'Absent' ? 'bg-rose-600 text-white border-rose-600' : 'border-slate-200 text-slate-600 hover:bg-rose-50'}">A</button>
+            </td>
+          </tr>
+        `;
+      }).join('');
+    }
+ 
+    // ---------- MY STUDENTS ----------
+    function renderMyStudentsTable() {
+      const q = (document.getElementById('student-search').value || '').toLowerCase();
+      const semFilter = document.getElementById('student-sem-filter').value;
+      const mySubs = getCurrentTeacher().subjects || [];
+ 
+      const rows = getMyStudents().filter(s =>
+        (!semFilter || s.semester === semFilter) &&
+        (!q || s.email.toLowerCase().includes(q) || (s.phone || '').includes(q) || (s.semester || '').toLowerCase().includes(q))
+      );
+ 
+      const tbody = document.getElementById('my-students-tbody');
+      if (!rows.length) {
+        tbody.innerHTML = `<tr><td colspan="7" class="py-10 text-center text-slate-400">No students match your filter.</td></tr>`;
+        return;
+      }
+ 
+      tbody.innerHTML = rows.map(s => {
+        const sLogs = state.logs.filter(l => l.studentEmail === s.email && mySubs.includes(l.subject));
+        const ok = sLogs.filter(l => l.status === 'Present' || l.status === 'Late').length;
+        const pct = sLogs.length ? Math.round((ok / sLogs.length) * 100) : 0;
+        return `
+          <tr class="hover:bg-slate-50/80 transition">
+            <td class="py-3 px-4 font-semibold text-slate-800 text-xs">${s.email}</td>
+            <td class="py-3 px-4 text-xs text-slate-600">${s.phone || '—'}</td>
+            <td class="py-3 px-4 text-xs text-slate-600">${s.age || '—'}</td>
+            <td class="py-3 px-4 text-xs text-slate-600">${s.semester}</td>
+            <td class="py-3 px-4 text-xs font-bold text-indigo-700">${sLogs.length ? pct + '%' : 'N/A'}</td>
+            <td class="py-3 px-4">${statusBadge(s.status)}</td>
+            <td class="py-3 px-4 text-right">
+              <button data-click="openStudentHistoryModal" data-args="'${s.email}'" class="px-2.5 py-1 rounded-lg bg-indigo-50 hover:bg-indigo-100 text-indigo-700 text-xs font-semibold transition">View Logs</button>
+            </td>
+          </tr>
+        `;
+      }).join('');
+    }
+ 
+    function openStudentHistoryModal(email) {
+      const mySubs = getCurrentTeacher().subjects || [];
+      const logs = state.logs.filter(l => l.studentEmail === email && mySubs.includes(l.subject));
+      document.getElementById('sh-modal-title').textContent = email;
+      document.getElementById('sh-modal-subtitle').textContent = `${logs.length} recorded attendance entries`;
+      document.getElementById('sh-modal-body').innerHTML = logs.length
+        ? logs.map(l => `
+            <div class="p-3 rounded-xl border border-slate-100 bg-slate-50 flex items-center justify-between gap-2">
+              <div>
+                <p class="text-xs font-bold text-slate-800">${getCourseMeta(l.subject).code} — ${l.subject}</p>
+                <p class="text-[11px] text-slate-500">${l.date} • ${l.time}</p>
+              </div>
+              ${statusBadge(l.status)}
+            </div>
+          `).join('')
+        : `<p class="text-sm text-slate-400 text-center py-6">No logs yet.</p>`;
+      const m = document.getElementById('student-history-modal');
+      m.classList.remove('hidden');
+      m.classList.add('flex');
+    }
+ 
+    function closeStudentHistoryModal() {
+      const m = document.getElementById('student-history-modal');
+      m.classList.add('hidden');
+      m.classList.remove('flex');
+    }
+ 
+    // ---------- REPORTS & CSV ----------
+    function getFilteredReports() {
+      const date = document.getElementById('report-date-filter').value;
+      const sem = document.getElementById('report-sem-filter').value;
+      const sub = document.getElementById('report-sub-filter').value;
+      const st = document.getElementById('report-status-filter').value;
+      return getMyLogs().filter(l =>
+        (!date || l.date === date) &&
+        (!sem || l.semester === sem) &&
+        (!sub || l.subject === sub) &&
+        (!st || l.status === st)
+      );
+    }
+ 
+    function renderReportsTable() {
+      const rows = getFilteredReports();
+      const tbody = document.getElementById('reports-tbody');
+      if (!rows.length) {
+        tbody.innerHTML = `<tr><td colspan="6" class="py-10 text-center text-slate-400">No attendance records found.</td></tr>`;
+        return;
+      }
+      tbody.innerHTML = rows.map(l => `
+        <tr class="hover:bg-slate-50/80 transition">
+          <td class="py-3 px-4 text-xs text-slate-500 font-mono">${l.date}</td>
+          <td class="py-3 px-4 font-semibold text-slate-800 text-xs">${l.studentEmail}</td>
+          <td class="py-3 px-4 text-xs text-slate-600">${l.semester}</td>
+          <td class="py-3 px-4 text-xs text-slate-600">${getCourseMeta(l.subject).code} — ${l.subject}</td>
+          <td class="py-3 px-4 text-xs text-slate-500">${l.time}</td>
+          <td class="py-3 px-4 text-right">
+            <select data-change="overrideLogStatus" data-args="${l.id}, this.value" class="px-2 py-1 rounded-lg border border-slate-200 bg-white text-xs font-semibold outline-none focus:border-indigo-500">
+              <option value="Present" ${l.status === 'Present' ? 'selected' : ''}>Present</option>
+              <option value="Late" ${l.status === 'Late' ? 'selected' : ''}>Late</option>
+              <option value="Absent" ${l.status === 'Absent' ? 'selected' : ''}>Absent</option>
+            </select>
+          </td>
+        </tr>
+      `).join('');
+    }
+ 
+    async function overrideLogStatus(id, newStatus) {
+      const log = state.logs.find(item => String(item.id) === String(id));
+      if (!log) return;
+      try {
+        await apiPut(`/api/teacher-portal/me/attendance/${log.id}`, { enrollmentId: log.enrollmentId, attendanceDate: log.date, status: newStatus.toUpperCase() });
+        await refreshTeacherData(); renderReportsTable(); renderKPIs(); renderMyStudentsTable(); updateTrendChart();
+        showToast('Attendance status updated.', 'info');
+      } catch (error) { showToast(error.message, 'error'); await refreshTeacherData(); renderReportsTable(); }
+    }
+
+    function clearReportFilters() {
+      document.getElementById('report-date-filter').value = '';
+      document.getElementById('report-sem-filter').value = '';
+      populateReportSubjects();
+      document.getElementById('report-status-filter').value = '';
+      renderReportsTable();
+    }
+ 
+    function exportReportsCSV() {
+      const rows = getFilteredReports();
+      if (!rows.length) {
+        showToast('No records to export', 'warning');
+        return;
+      }
+      const header = ['Date', 'Student Email', 'Semester', 'Subject', 'Time', 'Status'];
+      const csv = [
+        header.join(','),
+        ...rows.map(r => [r.date, r.studentEmail, `"${r.semester}"`, `"${r.subject}"`, r.time, r.status].join(','))
+      ].join('\n');
+      const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `tu_bca_2074_teacher_report_${TODAY}.csv`;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+      showToast('CSV exported!', 'success');
+    }
+ 
+    // ---------- MY SUBJECTS (BCA 2074) ----------
+    function renderSubjectsView() {
+      const t = getCurrentTeacher();
+      const subs = t.subjects || [];
+      const grid = document.getElementById('assigned-subjects-grid');
+      grid.innerHTML = subs.length
+        ? subs.map(s => {
+            const meta = getCourseMeta(s);
+            return `
+              <div class="bg-white rounded-2xl border border-slate-200/80 p-5 shadow-sm flex flex-col justify-between gap-3">
+                <div>
+                  <div class="flex items-center justify-between gap-2">
+                    <span class="px-2.5 py-0.5 rounded-md bg-indigo-50 text-indigo-700 font-mono text-xs font-bold">${meta.code}</span>
+                    <span class="px-2.5 py-0.5 rounded-full bg-emerald-50 text-emerald-700 text-[11px] font-bold">${meta.credits} Credits</span>
+                  </div>
+                  <h3 class="text-sm font-bold text-slate-900 mt-3">${meta.name}</h3>
+                  <p class="text-xs text-slate-500 mt-1">${meta.semester}</p>
+                </div>
+                <button data-click="quickStartQR" data-semester="${meta.semester}" data-subject="${meta.name}" class="w-full py-2 rounded-xl bg-slate-900 hover:bg-indigo-600 text-white text-xs font-semibold transition">
+                  Start QR Session
+                </button>
+              </div>
+            `;
+          }).join('')
+        : `<p class="text-sm text-slate-400 col-span-full py-8 text-center">No subjects have been assigned to your account yet. Ask an administrator to assign your courses.</p>`;
+ 
+      document.getElementById('full-syllabus-semesters').innerHTML = SEMESTERS.map(sem => `
+        <div class="p-4 rounded-xl border border-slate-200 bg-slate-50/70">
+          <h3 class="text-xs font-bold uppercase tracking-wider text-indigo-700 mb-2">${sem}</h3>
+          <ul class="space-y-1.5 text-xs text-slate-700">
+            ${TU_BCA_SYLLABUS[sem].map(c => `<li class="flex justify-between gap-2"><span><strong class="font-mono">${c.code}</strong> ${c.name}</span><span class="text-slate-400 shrink-0">${c.credits} cr</span></li>`).join('')}
+          </ul>
+        </div>
+      `).join('');
+    }
+ 
+    function toggleFullSyllabusView() {
+      const panel = document.getElementById('full-syllabus-panel');
+      const hidden = panel.classList.toggle('hidden');
+      document.getElementById('btn-toggle-syllabus').innerHTML = hidden
+        ? `<i data-lucide="layers" class="w-4 h-4 text-indigo-600"></i> View Full 8-Semester Syllabus`
+        : `<i data-lucide="eye-off" class="w-4 h-4 text-indigo-600"></i> Hide Full Syllabus`;
+      lucide.createIcons();
+    }
+ 
+    // ---------- MY PROFILE ----------
+    function renderProfileView() {
+      const t = getCurrentTeacher();
+      document.getElementById('prof-name').value = t.name || '';
+      document.getElementById('prof-email').value = t.email || '';
+      document.getElementById('prof-phone').value = t.phone || '';
+      document.getElementById('prof-age').value = t.age || '';
+      document.getElementById('prof-bio').value = t.bio || '';
+ 
+      document.getElementById('prof-sems-grid').innerHTML = SEMESTERS.map(sem => {
+        const checked = (t.teachingSemesters || []).includes(sem);
+        return `
+          <label class="flex items-center gap-2 p-2 rounded-xl border border-slate-200 bg-slate-50 cursor-pointer text-xs font-medium text-slate-700">
+            <input type="checkbox" value="${sem}" ${checked ? 'checked' : ''} disabled data-change="renderProfileSubjectChecklist" class="prof-sem-cb rounded text-indigo-600" />
+            <span>${sem.replace(' Semester', ' Sem')}</span>
+          </label>
+        `;
+      }).join('');
+ 
+      renderProfileSubjectChecklist(t.subjects || []);
+    }
+ 
+    function renderProfileSubjectChecklist(preselected) {
+      const t = getCurrentTeacher();
+      const selectedSubs = Array.isArray(preselected)
+        ? preselected
+        : [...document.querySelectorAll('.prof-sub-cb:checked')].map(el => el.value);
+      const checkedSems = [...document.querySelectorAll('.prof-sem-cb:checked')].map(el => el.value);
+      const box = document.getElementById('prof-subjects-box');
+ 
+      if (!checkedSems.length) {
+        box.innerHTML = `<p class="text-slate-400">Select at least one Teaching Semester above.</p>`;
+        return;
+      }
+ 
+      box.innerHTML = checkedSems.map(sem => `
+        <div class="mb-2.5">
+          <p class="font-bold text-indigo-700 mb-1">${sem}</p>
+          <div class="grid grid-cols-1 gap-1.5">
+            ${TU_BCA_SYLLABUS[sem].map(c => {
+              const isChk = selectedSubs.includes(c.name) || (t.subjects || []).includes(c.name);
+              return `
+                <label class="flex items-center gap-2 p-2 rounded-lg bg-white border border-slate-200 cursor-pointer">
+                  <input type="checkbox" value="${c.name}" ${isChk ? 'checked' : ''} disabled class="prof-sub-cb rounded text-indigo-600" />
+                  <span class="font-mono text-[11px] font-bold text-indigo-600">${c.code}</span>
+                  <span class="text-slate-700 flex-1">${c.name}</span>
+                  <span class="text-[10px] text-slate-400">${c.credits} cr</span>
+                </label>
+              `;
+            }).join('')}
+          </div>
+        </div>
+      `).join('');
+    }
+ 
+    async function saveTeacherProfile(e) {
+      e.preventDefault();
+      try {
+        const updated = await apiPut('/api/teacher-portal/me/profile', {
+          fullName: document.getElementById('prof-name').value.trim(),
+          phoneNumber: document.getElementById('prof-phone').value.trim(),
+          age: Number(document.getElementById('prof-age').value) || null,
+          bio: document.getElementById('prof-bio').value.trim()
+        });
+        const teacher = state.teachers[0];
+        teacher.name = updated.fullName || updated.username;
+        teacher.phone = updated.phoneNumber || '';
+        teacher.age = updated.age ?? '';
+        teacher.bio = updated.bio || '';
+        refreshAllTeacherUI();
+        showToast('Teacher profile saved to the database!', 'success');
+      } catch (error) { showToast(error.message, 'error'); }
+    }
+
+    // ---------- HELPERS ----------
+    function statusBadge(status) {
+      const styles = {
+        Present: 'bg-emerald-50 text-emerald-700 border-emerald-200',
+        Active: 'bg-emerald-50 text-emerald-700 border-emerald-200',
+        Late: 'bg-amber-50 text-amber-700 border-amber-200',
+        Absent: 'bg-rose-50 text-rose-700 border-rose-200'
+      };
+      return `<span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-[11px] font-semibold border ${styles[status] || styles.Absent}">${status}</span>`;
+    }
+ 
+    function showToast(msg, type = 'success') {
+      const colors = {
+        success: 'bg-emerald-600 text-white',
+        info: 'bg-indigo-600 text-white',
+        warning: 'bg-amber-500 text-white',
+        error: 'bg-rose-600 text-white'
+      };
+      const t = document.createElement('div');
+      t.className = `pointer-events-auto flex items-center gap-2 px-4 py-3 rounded-xl shadow-lg text-sm font-medium fade-in ${colors[type] || colors.info}`;
+      t.innerHTML = `<span>${msg}</span>`;
+      document.getElementById('toast-container').appendChild(t);
+      setTimeout(() => {
+        t.style.opacity = '0';
+        t.style.transition = 'opacity 0.3s';
+        setTimeout(() => t.remove(), 300);
+      }, 2800);
+    }
+ 
+    function copyToClipboard(text) {
+      const ta = document.createElement('textarea');
+      ta.value = text;
+      ta.style.position = 'fixed';
+      ta.style.opacity = '0';
+      document.body.appendChild(ta);
+      ta.select();
+      try { document.execCommand('copy'); } catch (e) {}
+      document.body.removeChild(ta);
+    }
+  
+// ---------- Event handling (replaces inline handlers) ----------
+function refreshReportFilters() {
+  populateReportSubjects();
+  renderReportsTable();
+}
+ 
+['click', 'change', 'input', 'submit', 'keyup', 'keydown'].forEach((type) => {
+  document.addEventListener(type, (event) => {
+    const el = event.target.closest(`[data-${type}]`);
+    if (!el) return;
+ 
+    const raw = el.dataset.args || '';
+    const args = el.dataset.subject ? [el.dataset.semester, el.dataset.subject] : raw === '' ? [] : raw.split(',').map((part) => {
+      const value = part.trim();
+      if (value === 'event') return event;
+      if (value === 'this.value') return el.value;
+      if (value === 'true' || value === 'false') return value === 'true';
+      return value.replace(/^'(.*)'$/, '$1');
+    });
+ 
+    window[el.dataset[type]](...args);
+  });
+});
+</script>
+</body>
+</html>

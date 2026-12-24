@@ -36,6 +36,9 @@ public class UserRequestDto {
     // Optional: when true, the created user must complete first-time account activation.
     private Boolean activationRequired;
     private String fullName;
+    private String phoneNumber;
+    private Integer age;
+    private String bio;
 
     public UserRequestDto(Integer id, String username, String email, String password, UserRole role) {
         this.id = id;

@@ -19,6 +19,9 @@ public class UserMapper {
         user.setEmail(dto.getEmail());
         user.setEmployeeId(normalizeBlankToNull(dto.getEmployeeId()));
         user.setFullName(dto.getFullName());
+        user.setPhoneNumber(dto.getPhoneNumber());
+        user.setAge(dto.getAge());
+        user.setBio(dto.getBio());
         user.setPassword(dto.getPassword());
         user.setRole(dto.getRole());
         user.setActivated(!Boolean.TRUE.equals(dto.getActivationRequired()));
@@ -38,6 +41,9 @@ public class UserMapper {
         dto.setEmployeeId(user.getEmployeeId());
         dto.setActivated(user.isActivated());
         dto.setFullName(user.getFullName());
+        dto.setPhoneNumber(user.getPhoneNumber());
+        dto.setAge(user.getAge());
+        dto.setBio(user.getBio());
         return dto;
     }
 

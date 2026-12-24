@@ -966,3 +966,4 @@
     .portal-status { font-size: 0; padding: 0.45rem; }
     .portal-status-dot { width: 8px; height: 8px; }
 }
+.login-alert{margin:0 0 1rem;padding:.7rem .85rem;border:1px solid #fecaca;border-radius:9px;background:#fef2f2;color:#b91c1c;font-size:.84rem}.btn-auth-primary:disabled{opacity:.65;cursor:wait}

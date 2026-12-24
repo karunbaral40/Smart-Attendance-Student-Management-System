@@ -74,6 +74,9 @@ public class UserService {
         user.setEmail(dto.getEmail());
         user.setRole(dto.getRole());
         user.setFullName(dto.getFullName());
+        user.setPhoneNumber(dto.getPhoneNumber());
+        user.setAge(dto.getAge());
+        user.setBio(dto.getBio());
 
         String employeeId = normalizeEmployeeId(dto.getEmployeeId());
         if (employeeId != null && !employeeId.equals(user.getEmployeeId())) {

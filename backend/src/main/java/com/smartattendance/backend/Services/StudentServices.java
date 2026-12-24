@@ -2,6 +2,7 @@ package com.smartattendance.backend.Services;
 
 import com.smartattendance.backend.Dto.StudentRequestDto;
 import com.smartattendance.backend.Dto.StudentResponseDto;
+import com.smartattendance.backend.Dto.StudentProfileUpdateRequest;
 import com.smartattendance.backend.Entity.Student;
 import com.smartattendance.backend.Exception.DuplicateResourceException;
 import com.smartattendance.backend.Exception.StudentNotFoundException;
@@ -25,6 +26,26 @@ public class StudentServices {
         Student student = studentRepository.findById(id)
                 .orElseThrow(() -> new StudentNotFoundException("Student not found with id: " + id));
         return studentMapper.toDto(student);
+    }
+
+    public StudentResponseDto getStudentByEmail(String email) {
+        Student student = studentRepository.findByEmailIgnoreCase(email)
+                .orElseThrow(() -> new StudentNotFoundException("Student profile was not found for this account"));
+        return studentMapper.toDto(student);
+    }
+
+    public StudentResponseDto updateOwnProfile(String email, StudentProfileUpdateRequest request) {
+        Student student = studentRepository.findByEmailIgnoreCase(email)
+                .orElseThrow(() -> new StudentNotFoundException("Student profile was not found for this account"));
+        String phone = request.phoneNumber().trim();
+        if (!phone.equals(student.getPhoneNumber()) && studentRepository.existsByPhoneNumber(phone)) {
+            throw new DuplicateResourceException("Phone number is already in use");
+        }
+        student.setName(request.name().trim());
+        student.setPhoneNumber(phone);
+        student.setAddress(request.address() == null ? null : request.address().trim());
+        student.setAge(request.age());
+        return studentMapper.toDto(studentRepository.save(student));
     }
 
     public List<StudentResponseDto> getAllStudents() {
@@ -57,6 +78,8 @@ public class StudentServices {
         existingStudent.setPhoneNumber(studentRequestDto.getPhoneNumber());
         existingStudent.setAddress(studentRequestDto.getAddress());
         existingStudent.setDateOfBirth(studentRequestDto.getDateOfBirth());
+        existingStudent.setSemester(studentRequestDto.getSemester());
+        existingStudent.setAge(studentRequestDto.getAge());
         if (!existingStudent.getEmail().equalsIgnoreCase(studentRequestDto.getEmail())
                 && studentRepository.existsByEmail(studentRequestDto.getEmail())) {
             throw new DuplicateResourceException("Email already exists: " + studentRequestDto.getEmail());

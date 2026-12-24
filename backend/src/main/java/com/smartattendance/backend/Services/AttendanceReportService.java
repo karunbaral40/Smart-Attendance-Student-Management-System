@@ -4,7 +4,6 @@ import com.smartattendance.backend.Dto.*;
 import com.smartattendance.backend.Entity.*;
 import com.smartattendance.backend.Exception.*;
 import com.smartattendance.backend.Repositery.*;
-import com.smartattendance.backend.mapper.AttendanceMapper;
 import lombok.RequiredArgsConstructor;
 import org.springframework.security.access.AccessDeniedException;
 import org.springframework.security.core.Authentication;
@@ -26,7 +25,6 @@ public class AttendanceReportService {
     private final CourseRepo courseRepo;
     private final EnrollmentRepo enrollmentRepository;
     private final UserRepository userRepository;
-    private final AttendanceMapper attendanceMapper;
 
     public List<StudentAttendanceHistoryDto> getStudentAttendanceHistory(Integer studentId, LocalDate startDate, LocalDate endDate) {
         ensureStudentExists(studentId);
@@ -127,33 +125,6 @@ public class AttendanceReportService {
                         report.getTotalClasses(),
                         report.getPresent(),
                         report.getPercentage()))
-                .toList();
-    }
-
-    public List<AttendanceResponseDto> getStudentAttendanceHistory(Integer studentId) {
-        return getStudentAttendanceHistory(studentId, null, null).stream()
-                .map(history -> new AttendanceResponseDto(null, null, history.getAttendanceDate(), history.getStatus()))
-                .toList();
-    }
-
-    public StudentAttendanceReportDto getStudentAttendancePercentage(Integer studentId) {
-        return getStudentAttendancePercentage(studentId, null, null);
-    }
-
-    public CourseAttendanceSummaryDto getCourseAttendanceSummary(Integer courseId) {
-        return getCourseAttendanceSummary(courseId, null, null);
-    }
-
-    public List<StudentAttendanceReportDto> getStudentsBelowThreshold(Double threshold) {
-        return getStudentsBelowThreshold(threshold, null, null).stream()
-                .map(student -> new StudentAttendanceReportDto(
-                        student.getStudentId(),
-                        student.getStudentName(),
-                        student.getTotalClasses(),
-                        student.getPresent(),
-                        0,
-                        0,
-                        student.getAttendancePercentage()))
                 .toList();
     }
 

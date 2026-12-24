@@ -34,12 +34,12 @@ public class QrAttendanceController {
     private final SecureRandom random = new SecureRandom();
 
     @PostMapping
-    @PreAuthorize("hasRole('TEACHER')")
+    @PreAuthorize("hasAnyRole('ADMIN', 'TEACHER')")
     @Transactional
     public AttendanceSessionResponse start(@Valid @RequestBody StartAttendanceSessionRequest request, Authentication auth) {
         Course course = courses.findById(request.courseId()).orElseThrow(() -> new InvalidOperationException("Course not found"));
         User teacher = users.findByUsername(auth.getName()).orElseThrow();
-        if (course.getTeacher() == null || !course.getTeacher().getId().equals(teacher.getId()))
+        if (!isAdmin(auth) && (course.getTeacher() == null || !course.getTeacher().getId().equals(teacher.getId())))
             throw new org.springframework.security.access.AccessDeniedException("This course is not assigned to you");
         String raw = randomToken();
         int duration = request.durationMinutes() == null ? 10 : request.durationMinutes();
@@ -71,19 +71,34 @@ public class QrAttendanceController {
     }
 
     @PutMapping("/{id}/end")
-    @PreAuthorize("hasRole('TEACHER')")
+    @PreAuthorize("hasAnyRole('ADMIN', 'TEACHER')")
     @Transactional
     public AttendanceSessionResponse end(@PathVariable Integer id, Authentication auth) {
         AttendanceSession session = sessions.findById(id).orElseThrow(() -> new InvalidOperationException("Session not found"));
-        if (!session.getCreatedBy().getUsername().equals(auth.getName())) throw new org.springframework.security.access.AccessDeniedException("Not your attendance session");
+        if (!isAdmin(auth) && !session.getCreatedBy().getUsername().equals(auth.getName())) throw new org.springframework.security.access.AccessDeniedException("Not your attendance session");
         session.setActive(false);
         return response(session, null);
     }
 
+    @PostMapping("/{id}/refresh")
+    @PreAuthorize("hasAnyRole('ADMIN', 'TEACHER')")
+    @Transactional
+    public AttendanceSessionResponse refresh(@PathVariable Integer id, Authentication auth) {
+        AttendanceSession session = sessions.findById(id).orElseThrow(() -> new InvalidOperationException("Session not found"));
+        if (!isAdmin(auth) && !session.getCreatedBy().getUsername().equals(auth.getName()))
+            throw new org.springframework.security.access.AccessDeniedException("Not your attendance session");
+        if (!session.isActive() || session.isExpired()) throw new InvalidOperationException("This attendance session has expired or ended");
+        String raw = randomToken();
+        session.setQrTokenHash(hash(raw));
+        return response(session, raw);
+    }
+
     @GetMapping("/{id}/summary")
     @PreAuthorize("hasAnyRole('ADMIN','TEACHER')")
-    public Map<String, Object> summary(@PathVariable Integer id) {
+    public Map<String, Object> summary(@PathVariable Integer id, Authentication auth) {
         AttendanceSession session = sessions.findById(id).orElseThrow(() -> new InvalidOperationException("Session not found"));
+        if (!isAdmin(auth) && !session.getCreatedBy().getUsername().equals(auth.getName()))
+            throw new org.springframework.security.access.AccessDeniedException("Not your attendance session");
         List<Enrollment> roster = enrollments.findByCourseId(session.getCourse().getId());
         long present = roster.stream().filter(e -> attendance.existsByEnrollmentAndAttendanceDate(e, session.getSessionDate())).count();
         return Map.of("sessionId", id, "present", present, "roster", roster.size(), "active", session.isActive() && !session.isExpired());
@@ -91,6 +106,9 @@ public class QrAttendanceController {
 
     private AttendanceSessionResponse response(AttendanceSession s, String token) {
         return new AttendanceSessionResponse(s.getId(), s.getCourse().getId(), s.getCourse().getName(), s.getCourse().getSection(), s.getTitle(), s.getSessionDate(), token, s.getExpiresAt(), s.isActive());
+    }
+    private boolean isAdmin(Authentication auth) {
+        return auth.getAuthorities().stream().anyMatch(a -> a.getAuthority().equals("ROLE_ADMIN"));
     }
     private String randomToken() { byte[] value = new byte[32]; random.nextBytes(value); return HexFormat.of().formatHex(value); }
     private String hash(String value) {

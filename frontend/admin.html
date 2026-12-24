@@ -1,0 +1,1740 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SmartAttend — TU BCA 2074 Admin & QR Attendance System</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Font: Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <!-- Font Awesome Icons -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
+  <!-- Chart.js -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+  <!-- QRCode.js -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+ 
+  <script>
+tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: { sans: ['Inter', 'sans-serif'] },
+          colors: {
+            brand: {
+              50: '#eef2ff',
+              100: '#e0e7ff',
+              500: '#6366f1',
+              600: '#4f46e5',
+              700: '#4338ca'
+            }
+          }
+        }
+      }
+    };
+  
+</script>
+ 
+  <link rel="stylesheet" href="css/admin.css" />
+</head>
+<body class="bg-slate-50 text-slate-900 antialiased overflow-x-hidden">
+ 
+  <!-- Toast Container -->
+  <div id="toast-container" class="fixed bottom-5 right-5 z-[60] flex flex-col gap-2 max-w-sm w-full pointer-events-none px-4 sm:px-0"></div>
+ 
+  <!-- Mobile Sidebar Backdrop -->
+  <div id="sidebar-backdrop" data-click="toggleMobileSidebar" data-args="false" class="fixed inset-0 bg-slate-900/40 backdrop-blur-sm z-30 hidden lg:hidden"></div>
+ 
+  <div class="min-h-screen flex">
+    <!-- Sidebar Navigation -->
+    <aside id="sidebar" class="fixed lg:sticky top-0 left-0 z-40 h-screen w-64 bg-white border-r border-slate-200 flex flex-col transition-all duration-300 -translate-x-full lg:translate-x-0 shrink-0">
+      <!-- Brand -->
+      <div class="h-16 px-5 flex items-center justify-between border-b border-slate-100 shrink-0">
+        <div class="flex items-center gap-3 overflow-hidden">
+          <div class="w-9 h-9 rounded-xl bg-indigo-600 text-white flex items-center justify-center shadow-sm shadow-indigo-200 shrink-0">
+            <i class="fa-solid fa-qrcode text-lg"></i>
+          </div>
+          <div class="sidebar-label truncate">
+            <span class="font-bold text-slate-900 tracking-tight text-lg">SmartAttend</span>
+            <span class="block text-[10px] font-semibold uppercase tracking-wider text-indigo-600 -mt-1">TU BCA Syllabus 2074</span>
+          </div>
+        </div>
+        <button data-click="toggleMobileSidebar" data-args="false" class="lg:hidden w-8 h-8 rounded-lg text-slate-500 hover:bg-slate-100 flex items-center justify-center">
+          <i class="fa-solid fa-xmark"></i>
+        </button>
+      </div>
+ 
+      <!-- Nav Links -->
+      <nav class="flex-1 p-3 space-y-1 overflow-y-auto">
+        <div class="px-3 pt-2 pb-1 text-[11px] font-semibold uppercase tracking-wider text-slate-400">Overview</div>
+        <button data-nav="dashboard" data-click="switchView" data-args="'dashboard'" class="nav-btn w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-medium transition">
+          <i class="fa-solid fa-chart-pie w-5 text-center"></i>
+          <span>Dashboard</span>
+        </button>
+        <button data-nav="qr" data-click="switchView" data-args="'qr'" class="nav-btn w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-medium transition">
+          <i class="fa-solid fa-qrcode w-5 text-center"></i>
+          <span class="flex-1 text-left">QR Attendance</span>
+          <span id="sidebar-live-badge" class="hidden px-2 py-0.5 text-[10px] font-bold rounded-full bg-emerald-100 text-emerald-700">LIVE</span>
+        </button>
+ 
+        <div class="px-3 pt-4 pb-1 text-[11px] font-semibold uppercase tracking-wider text-slate-400">TU BCA Management</div>
+        <button data-nav="students" data-click="switchView" data-args="'students'" class="nav-btn w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-medium transition">
+          <i class="fa-solid fa-user-graduate w-5 text-center"></i>
+          <span class="flex-1 text-left">Students (BCA)</span>
+          <span id="nav-student-count" class="text-[11px] font-semibold text-slate-400">0</span>
+        </button>
+        <button data-nav="teachers" data-click="switchView" data-args="'teachers'" class="nav-btn w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-medium transition">
+          <i class="fa-solid fa-chalkboard-user w-5 text-center"></i>
+          <span class="flex-1 text-left">Teachers (BCA)</span>
+          <span id="nav-teacher-count" class="text-[11px] font-semibold text-slate-400">0</span>
+        </button>
+ 
+        <div class="px-3 pt-4 pb-1 text-[11px] font-semibold uppercase tracking-wider text-slate-400">Account Portal</div>
+        <button data-nav="onboarding" data-click="switchView" data-args="'onboarding'" class="nav-btn w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-medium transition">
+          <i class="fa-solid fa-user-check w-5 text-center"></i>
+          <span class="flex-1 text-left">Create Account</span>
+          <span id="nav-pending-badge" class="hidden px-2 py-0.5 text-[10px] font-bold rounded-full bg-amber-100 text-amber-700">0</span>
+        </button>
+ 
+        <div class="px-3 pt-4 pb-1 text-[11px] font-semibold uppercase tracking-wider text-slate-400">Analytics</div>
+        <button data-nav="reports" data-click="switchView" data-args="'reports'" class="nav-btn w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-medium transition">
+          <i class="fa-solid fa-file-lines w-5 text-center"></i>
+          <span>Attendance Reports</span>
+        </button>
+      </nav>
+ 
+      <!-- Sidebar Footer -->
+      <div class="p-3 border-t border-slate-100 shrink-0">
+        <div class="p-3 rounded-xl bg-slate-50 border border-slate-200/70 flex items-center gap-3">
+          <img src="https://placehold.co/40x40/4f46e5/ffffff?text=AD" alt="Admin" class="w-9 h-9 rounded-full object-cover shrink-0 ring-2 ring-white" />
+          <div class="min-w-0">
+            <p class="text-sm font-semibold text-slate-800 truncate">Admin Portal</p>
+            <p class="text-[11px] text-slate-500 truncate">8 Semesters • 126 Credits</p>
+          </div>
+        </div>
+      </div>
+    </aside>
+ 
+    <!-- Main Wrapper -->
+    <div class="flex-1 flex flex-col min-w-0">
+      <!-- Header -->
+      <header class="sticky top-0 z-20 h-16 bg-white/90 backdrop-blur border-b border-slate-200 px-4 sm:px-6 flex items-center justify-between gap-4">
+        <div class="flex items-center gap-3 min-w-0">
+          <button data-click="toggleMobileSidebar" data-args="true" class="lg:hidden w-9 h-9 rounded-xl border border-slate-200 flex items-center justify-center text-slate-600 hover:bg-slate-50">
+            <i class="fa-solid fa-bars"></i>
+          </button>
+          <div class="hidden sm:flex items-center gap-2 text-xs font-semibold text-indigo-700 bg-indigo-50 px-3 py-1.5 rounded-full border border-indigo-100">
+            <i class="fa-solid fa-graduation-cap"></i>
+            <span>Tribhuvan University — BCA Curriculum 2074</span>
+          </div>
+        </div>
+ 
+        <div class="flex items-center gap-2 sm:gap-3">
+          <button data-click="openQuickAddModal" data-args="'student'" class="hidden sm:flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-semibold transition shadow-sm">
+            <i class="fa-solid fa-plus"></i> Add Student
+          </button>
+          <button data-click="openQuickAddModal" data-args="'teacher'" class="hidden sm:flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-white hover:bg-slate-50 text-slate-700 border border-slate-200 text-xs font-semibold transition">
+            <i class="fa-solid fa-plus text-indigo-600"></i> Add Teacher
+          </button>
+          <button data-click="switchView" data-args="'onboarding'" class="px-3 py-1.5 rounded-xl bg-amber-50 hover:bg-amber-100 text-amber-700 border border-amber-200 text-xs font-semibold flex items-center gap-1.5 transition">
+            <i class="fa-solid fa-user-check"></i>
+            <span class="hidden md:inline">Activate Account</span>
+          </button>
+        </div>
+      </header>
+ 
+      <!-- Main Views -->
+      <main class="flex-1 p-4 sm:p-6 max-w-7xl w-full mx-auto space-y-6">
+ 
+        <!-- ==================== VIEW 1: DASHBOARD ==================== -->
+        <section id="view-dashboard" class="fade-in space-y-6">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+            <div>
+              <h1 class="text-2xl font-bold text-slate-900 tracking-tight">BCA Admin Dashboard</h1>
+              <p class="text-sm text-slate-500 mt-0.5">Live overview of students, teachers, pending activations, and QR attendance for TU BCA 2074.</p>
+            </div>
+            <div class="flex items-center gap-2.5 flex-wrap">
+              <button data-click="switchView" data-args="'qr'" class="px-4 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-semibold shadow-sm shadow-indigo-200 flex items-center gap-2 transition">
+                <i class="fa-solid fa-qrcode"></i> Start QR Session
+              </button>
+              <button data-click="switchView" data-args="'onboarding'" class="px-4 py-2.5 rounded-xl bg-white hover:bg-slate-50 text-slate-700 border border-slate-200 text-sm font-semibold flex items-center gap-2 transition">
+                <i class="fa-solid fa-user-check text-amber-500"></i> Create Account Portal
+              </button>
+            </div>
+          </div>
+ 
+          <!-- KPI Cards -->
+          <div class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4">
+            <div class="bg-white rounded-2xl border border-slate-200/80 p-5 shadow-sm">
+              <div class="flex items-center justify-between">
+                <span class="text-sm font-medium text-slate-500">Total Students</span>
+                <div class="w-10 h-10 rounded-xl bg-indigo-50 text-indigo-600 flex items-center justify-center"><i class="fa-solid fa-user-graduate text-lg"></i></div>
+              </div>
+              <div class="mt-3 flex items-baseline gap-2">
+                <span id="kpi-students" class="text-3xl font-bold text-slate-900">0</span>
+                <span id="kpi-students-pending" class="text-xs font-semibold text-amber-700 bg-amber-50 px-2 py-0.5 rounded-full">0 pending</span>
+              </div>
+              <p class="text-xs text-slate-400 mt-1">Across Semesters 1st – 8th</p>
+            </div>
+ 
+            <div class="bg-white rounded-2xl border border-slate-200/80 p-5 shadow-sm">
+              <div class="flex items-center justify-between">
+                <span class="text-sm font-medium text-slate-500">Total Teachers</span>
+                <div class="w-10 h-10 rounded-xl bg-sky-50 text-sky-600 flex items-center justify-center"><i class="fa-solid fa-chalkboard-user text-lg"></i></div>
+              </div>
+              <div class="mt-3 flex items-baseline gap-2">
+                <span id="kpi-teachers" class="text-3xl font-bold text-slate-900">0</span>
+                <span id="kpi-teachers-pending" class="text-xs font-semibold text-amber-700 bg-amber-50 px-2 py-0.5 rounded-full">0 pending</span>
+              </div>
+              <p class="text-xs text-slate-400 mt-1">Assigned to BCA 2074 subjects</p>
+            </div>
+ 
+            <div class="bg-white rounded-2xl border border-slate-200/80 p-5 shadow-sm">
+              <div class="flex items-center justify-between">
+                <span class="text-sm font-medium text-slate-500">Active QR Sessions</span>
+                <div class="w-10 h-10 rounded-xl bg-amber-50 text-amber-600 flex items-center justify-center"><i class="fa-solid fa-qrcode text-lg"></i></div>
+              </div>
+              <div class="mt-3 flex items-baseline gap-2">
+                <span id="kpi-sessions" class="text-3xl font-bold text-slate-900">0</span>
+                <span id="kpi-session-pill" class="text-xs font-semibold text-slate-500 bg-slate-100 px-2 py-0.5 rounded-full">Standby</span>
+              </div>
+              <p class="text-xs text-slate-400 mt-1">Auto-rotating anti-proxy QR</p>
+            </div>
+ 
+            <div class="bg-white rounded-2xl border border-slate-200/80 p-5 shadow-sm">
+              <div class="flex items-center justify-between">
+                <span class="text-sm font-medium text-slate-500">Today's Attendance</span>
+                <div class="w-10 h-10 rounded-xl bg-emerald-50 text-emerald-600 flex items-center justify-center"><i class="fa-solid fa-chart-line text-lg"></i></div>
+              </div>
+              <div class="mt-3 flex items-baseline gap-2">
+                <span id="kpi-rate" class="text-3xl font-bold text-slate-900">0%</span>
+                <span class="text-xs font-semibold text-emerald-600 bg-emerald-50 px-2 py-0.5 rounded-full">Live</span>
+              </div>
+              <p class="text-xs text-slate-400 mt-1">Present & Late scans today</p>
+            </div>
+          </div>
+ 
+          <!-- Charts Grid -->
+          <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+            <div class="bg-white rounded-2xl border border-slate-200/80 p-5 shadow-sm">
+              <div class="flex items-center justify-between mb-4">
+                <div>
+                  <h2 class="text-base font-bold text-slate-900">7-Day Attendance Trend</h2>
+                  <p class="text-xs text-slate-500">Present, Late & Absent breakdown</p>
+                </div>
+                <span class="text-xs font-medium text-indigo-700 bg-indigo-50 px-2.5 py-1 rounded-full">Last 7 Days</span>
+              </div>
+              <div class="relative h-64 w-full">
+                <canvas id="trendChart"></canvas>
+              </div>
+            </div>
+ 
+            <div class="bg-white rounded-2xl border border-slate-200/80 p-5 shadow-sm">
+              <div class="flex items-center justify-between mb-4">
+                <div>
+                  <h2 class="text-base font-bold text-slate-900">Semester-wise Students</h2>
+                  <p class="text-xs text-slate-500">Active students distributed across TU BCA 2074</p>
+                </div>
+                <span class="text-xs font-medium text-sky-700 bg-sky-50 px-2.5 py-1 rounded-full">Sem 1 – Sem 8</span>
+              </div>
+              <div class="relative h-64 w-full">
+                <canvas id="semesterChart"></canvas>
+              </div>
+            </div>
+          </div>
+ 
+          <!-- Live Check-ins Feed -->
+          <div class="bg-white rounded-2xl border border-slate-200/80 p-5 shadow-sm">
+            <div class="flex items-center justify-between mb-4">
+              <h2 class="text-base font-bold text-slate-900">Live Check-ins Feed</h2>
+              <button data-click="switchView" data-args="'reports'" class="text-xs font-semibold text-indigo-600 hover:underline">View all reports</button>
+            </div>
+            <div id="recent-checkins-list" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3"></div>
+          </div>
+        </section>
+ 
+        <!-- ==================== VIEW 2: AUTOMATED QR ATTENDANCE ==================== -->
+        <section id="view-qr" class="hidden fade-in space-y-6">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+            <div>
+              <div class="flex items-center gap-2.5">
+                <h1 class="text-2xl font-bold text-slate-900 tracking-tight">Automated QR Attendance</h1>
+                <span id="qr-status-badge" class="px-2.5 py-1 rounded-full text-xs font-semibold bg-slate-100 text-slate-600">Inactive</span>
+              </div>
+              <p class="text-sm text-slate-500 mt-0.5">Select a Teaching Semester and Subject from TU BCA 2074 to generate a rotating anti-proxy QR code.</p>
+            </div>
+          </div>
+ 
+          <!-- Setup Controls -->
+          <div class="bg-white rounded-2xl border border-slate-200/80 p-5 shadow-sm">
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 items-end">
+              <div>
+                <label class="block text-xs font-semibold text-slate-600 mb-1.5">Teaching Semester</label>
+                <select id="qr-sem-select" data-change="populateQRSubjects" class="w-full px-3 py-2.5 rounded-xl border border-slate-200 bg-slate-50 text-sm focus:bg-white focus:border-indigo-500 outline-none"></select>
+              </div>
+              <div>
+                <label class="block text-xs font-semibold text-slate-600 mb-1.5">Subject (TU BCA 2074)</label>
+                <select id="qr-sub-select" class="w-full px-3 py-2.5 rounded-xl border border-slate-200 bg-slate-50 text-sm focus:bg-white focus:border-indigo-500 outline-none"></select>
+              </div>
+              <div>
+                <label class="block text-xs font-semibold text-slate-600 mb-1.5">Auto-Refresh Interval</label>
+                <select id="qr-interval-select" class="w-full px-3 py-2.5 rounded-xl border border-slate-200 bg-slate-50 text-sm focus:bg-white focus:border-indigo-500 outline-none">
+                  <option value="15" selected>Every 15 seconds</option>
+                  <option value="30">Every 30 seconds</option>
+                  <option value="60">Every 60 seconds</option>
+                </select>
+              </div>
+              <div>
+                <button data-click="startQRSession" class="w-full px-4 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-semibold shadow-sm shadow-indigo-200 flex items-center justify-center gap-2 transition">
+                  <i class="fa-solid fa-play"></i> Start Live QR
+                </button>
+              </div>
+            </div>
+          </div>
+ 
+          <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+            <!-- Left: QR Box -->
+            <div class="lg:col-span-5 bg-white rounded-2xl border border-slate-200/80 p-6 shadow-sm flex flex-col items-center text-center">
+              <div id="qr-inactive-placeholder" class="py-12 flex flex-col items-center justify-center">
+                <div class="w-20 h-20 rounded-2xl bg-indigo-50 text-indigo-500 flex items-center justify-center mb-4">
+                  <i class="fa-solid fa-qrcode text-4xl"></i>
+                </div>
+                <h3 class="text-lg font-bold text-slate-800">Ready for Class Attendance</h3>
+                <p class="text-sm text-slate-500 mt-1 max-w-xs">Choose a semester and subject above, then click <strong>Start Live QR</strong> to display the rotating QR code.</p>
+              </div>
+ 
+              <div id="qr-active-panel" class="hidden w-full flex flex-col items-center">
+                <div class="flex items-center gap-2 mb-1">
+                  <span class="w-2.5 h-2.5 rounded-full bg-emerald-500 live-dot"></span>
+                  <span id="qr-active-sem-label" class="text-xs font-bold uppercase tracking-wider text-indigo-600">Semester</span>
+                </div>
+                <h3 id="qr-active-sub-label" class="text-base font-bold text-slate-900 mb-3">Subject Name</h3>
+ 
+                <div class="p-4 bg-white rounded-2xl border-2 border-indigo-100 shadow-inner mb-4 inline-block">
+                  <div id="qrcode" class="flex items-center justify-center w-[210px] h-[210px]"></div>
+                </div>
+ 
+                <!-- Copyable Join Link / Token -->
+                <div class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 mb-4 flex items-center justify-between gap-2">
+                  <code id="qr-token-text" class="text-xs font-mono font-bold text-indigo-700 truncate">---</code>
+                  <button data-click="copyQRToken" class="text-xs font-semibold text-slate-600 hover:text-indigo-600 px-2 py-1 rounded-lg hover:bg-slate-200/70 transition shrink-0">
+                    <i class="fa-regular fa-copy"></i> Copy
+                  </button>
+                </div>
+ 
+                <!-- Countdown Bar -->
+                <div class="w-full mb-5">
+                  <div class="flex items-center justify-between text-xs mb-1.5">
+                    <span class="text-slate-500 font-medium">Next auto-rotation in</span>
+                    <span id="qr-countdown-label" class="font-bold text-indigo-600">15s</span>
+                  </div>
+                  <div class="w-full h-2.5 bg-slate-100 rounded-full overflow-hidden">
+                    <div id="qr-progress-bar" class="h-full bg-indigo-600 rounded-full transition-all duration-1000 ease-linear" style="width: 100%"></div>
+                  </div>
+                </div>
+ 
+                <div class="grid grid-cols-3 gap-2 w-full">
+                  <button id="btn-pause-session" data-click="togglePauseQR" class="px-3 py-2 rounded-xl bg-amber-50 hover:bg-amber-100 text-amber-700 border border-amber-200 text-xs font-semibold flex items-center justify-center gap-1.5 transition">
+                    <i class="fa-solid fa-pause"></i> Pause
+                  </button>
+                  <button data-click="manualRefreshQR" class="px-3 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 border border-slate-200 text-xs font-semibold flex items-center justify-center gap-1.5 transition">
+                    <i class="fa-solid fa-rotate"></i> Refresh
+                  </button>
+                  <button data-click="endQRSession" class="px-3 py-2 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 text-xs font-semibold flex items-center justify-center gap-1.5 transition">
+                    <i class="fa-solid fa-stop"></i> End
+                  </button>
+                </div>
+              </div>
+            </div>
+ 
+            <!-- Right: Simulate Scan + Live Session Roster -->
+            <div class="lg:col-span-7 space-y-6">
+              <!-- Simulate Student Scan Panel -->
+              <div class="bg-white rounded-2xl border border-slate-200/80 p-5 shadow-sm">
+                <h2 class="text-sm font-bold text-slate-900 mb-3 flex items-center gap-2">
+                  <i class="fa-solid fa-mobile-screen-button text-emerald-600"></i>
+                  Simulate Student Scan
+                </h2>
+                <div class="flex flex-col sm:flex-row gap-3">
+                  <select id="sim-student-select" disabled class="flex-1 px-3 py-2.5 rounded-xl border border-slate-200 bg-slate-50 text-sm outline-none disabled:text-slate-400">
+                    <option value="">Start a QR session first...</option>
+                  </select>
+                  <button id="btn-simulate-scan" data-click="simulateStudentScan" disabled class="px-5 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 disabled:bg-slate-200 disabled:text-slate-400 text-white text-sm font-semibold flex items-center justify-center gap-2 transition shadow-sm shrink-0">
+                    <i class="fa-solid fa-qrcode"></i> Mark Present
+                  </button>
+                </div>
+              </div>
+ 
+              <!-- Live Session Roster -->
+              <div class="bg-white rounded-2xl border border-slate-200/80 p-5 shadow-sm">
+                <div class="flex items-center justify-between pb-3 border-b border-slate-100 mb-3">
+                  <div>
+                    <h2 class="text-base font-bold text-slate-900">Live Session Roster</h2>
+                    <p class="text-xs text-slate-500">
+                      Present: <strong id="roster-present" class="text-emerald-600">0</strong> &nbsp;|&nbsp;
+                      Absent: <strong id="roster-absent" class="text-rose-600">0</strong>
+                    </p>
+                  </div>
+                </div>
+                <div class="overflow-x-auto">
+                  <table class="w-full text-left border-collapse text-sm">
+                    <thead>
+                      <tr class="text-[11px] uppercase tracking-wider text-slate-400 border-b border-slate-100">
+                        <th class="py-2 px-2 font-semibold">Student</th>
+                        <th class="py-2 px-2 font-semibold">Email</th>
+                        <th class="py-2 px-2 font-semibold">Status</th>
+                        <th class="py-2 px-2 font-semibold text-right">Manual Toggle</th>
+                      </tr>
+                    </thead>
+                    <tbody id="live-roster-tbody" class="divide-y divide-slate-100">
+                      <tr><td colspan="4" class="py-10 text-center text-slate-400 text-sm">Start a live QR session to load the semester roster.</td></tr>
+                    </tbody>
+                  </table>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+ 
+        <!-- ==================== VIEW 3: STUDENTS (BCA) ==================== -->
+        <section id="view-students" class="hidden fade-in space-y-5">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+            <div>
+              <h1 class="text-2xl font-bold text-slate-900 tracking-tight">Students (TU BCA 2074)</h1>
+              <p class="text-sm text-slate-500 mt-0.5">Quick-invite with Email + Temporary Password, then view complete student profiles after activation.</p>
+            </div>
+            <button data-click="openQuickAddModal" data-args="'student'" class="px-4 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-semibold shadow-sm shadow-indigo-200 flex items-center gap-2 transition self-start sm:self-auto">
+              <i class="fa-solid fa-plus"></i> Add Student
+            </button>
+          </div>
+ 
+          <div class="bg-white rounded-2xl border border-slate-200/80 p-4 shadow-sm flex flex-col sm:flex-row gap-3">
+            <div class="flex-1 relative">
+              <i class="fa-solid fa-magnifying-glass text-slate-400 text-xs absolute left-3.5 top-1/2 -translate-y-1/2"></i>
+              <input id="student-search" type="text" placeholder="Search by email or phone..." data-input="renderStudentsTable" class="w-full pl-9 pr-3 py-2 rounded-xl border border-slate-200 bg-slate-50 text-sm focus:bg-white focus:border-indigo-500 outline-none" />
+            </div>
+            <select id="student-sem-filter" data-change="renderStudentsTable" class="px-3 py-2 rounded-xl border border-slate-200 bg-slate-50 text-sm outline-none focus:border-indigo-500">
+              <option value="">All Semesters</option>
+            </select>
+            <select id="student-status-filter" data-change="renderStudentsTable" class="px-3 py-2 rounded-xl border border-slate-200 bg-slate-50 text-sm outline-none focus:border-indigo-500">
+              <option value="">All Statuses</option>
+              <option value="Active">Active</option>
+              <option value="Pending Activation">Pending Activation</option>
+            </select>
+          </div>
+ 
+          <div class="bg-white rounded-2xl border border-slate-200/80 shadow-sm overflow-hidden">
+            <div class="overflow-x-auto">
+              <table class="w-full text-left border-collapse text-sm">
+                <thead class="bg-slate-50/80 border-b border-slate-200 text-[11px] uppercase tracking-wider text-slate-500">
+                  <tr>
+                    <th class="py-3 px-4 font-semibold">Email</th>
+                    <th class="py-3 px-4 font-semibold">Semester</th>
+                    <th class="py-3 px-4 font-semibold">Phone</th>
+                    <th class="py-3 px-4 font-semibold">Age</th>
+                    <th class="py-3 px-4 font-semibold">Status</th>
+                    <th class="py-3 px-4 font-semibold text-right">Actions</th>
+                  </tr>
+                </thead>
+                <tbody id="students-tbody" class="divide-y divide-slate-100"></tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+ 
+        <!-- ==================== VIEW 4: TEACHERS (BCA) ==================== -->
+        <section id="view-teachers" class="hidden fade-in space-y-5">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+            <div>
+              <h1 class="text-2xl font-bold text-slate-900 tracking-tight">Teachers (TU BCA 2074)</h1>
+              <p class="text-sm text-slate-500 mt-0.5">Faculty accounts with assigned Teaching Semesters and dynamic 2074 syllabus Subjects.</p>
+            </div>
+            <button data-click="openQuickAddModal" data-args="'teacher'" class="px-4 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-semibold shadow-sm shadow-indigo-200 flex items-center gap-2 transition self-start sm:self-auto">
+              <i class="fa-solid fa-plus"></i> Add Teacher
+            </button>
+          </div>
+ 
+          <div class="bg-white rounded-2xl border border-slate-200/80 p-4 shadow-sm flex flex-col sm:flex-row gap-3">
+            <div class="flex-1 relative">
+              <i class="fa-solid fa-magnifying-glass text-slate-400 text-xs absolute left-3.5 top-1/2 -translate-y-1/2"></i>
+              <input id="teacher-search" type="text" placeholder="Search by email, phone or subject..." data-input="renderTeachersTable" class="w-full pl-9 pr-3 py-2 rounded-xl border border-slate-200 bg-slate-50 text-sm focus:bg-white focus:border-indigo-500 outline-none" />
+            </div>
+            <select id="teacher-sem-filter" data-change="renderTeachersTable" class="px-3 py-2 rounded-xl border border-slate-200 bg-slate-50 text-sm outline-none focus:border-indigo-500">
+              <option value="">All Semesters</option>
+            </select>
+            <select id="teacher-status-filter" data-change="renderTeachersTable" class="px-3 py-2 rounded-xl border border-slate-200 bg-slate-50 text-sm outline-none focus:border-indigo-500">
+              <option value="">All Statuses</option>
+              <option value="Active">Active</option>
+              <option value="Pending Activation">Pending Activation</option>
+            </select>
+          </div>
+ 
+          <div class="bg-white rounded-2xl border border-slate-200/80 shadow-sm overflow-hidden">
+            <div class="overflow-x-auto">
+              <table class="w-full text-left border-collapse text-sm">
+                <thead class="bg-slate-50/80 border-b border-slate-200 text-[11px] uppercase tracking-wider text-slate-500">
+                  <tr>
+                    <th class="py-3 px-4 font-semibold">Email</th>
+                    <th class="py-3 px-4 font-semibold">Teaching Semesters</th>
+                    <th class="py-3 px-4 font-semibold">Assigned Subjects</th>
+                    <th class="py-3 px-4 font-semibold">Status</th>
+                    <th class="py-3 px-4 font-semibold text-right">Actions</th>
+                  </tr>
+                </thead>
+                <tbody id="teachers-tbody" class="divide-y divide-slate-100"></tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+ 
+        <!-- ==================== VIEW 5: CREATE ACCOUNT / COMPLETE PROFILE ==================== -->
+        <section id="view-onboarding" class="hidden fade-in space-y-6">
+          <div class="max-w-3xl mx-auto">
+            <div class="mb-6">
+              <h1 class="text-2xl font-bold text-slate-900 tracking-tight">Create Account / Complete Profile</h1>
+              <p class="text-sm text-slate-500 mt-1">Students and Teachers can activate their <strong>Pending Activation</strong> account using the Email and Temporary Password issued by the Admin.</p>
+            </div>
+ 
+            <!-- Hint box showing pending accounts for easy testing -->
+            <div id="pending-hints-box" class="mb-5 p-4 rounded-2xl bg-amber-50 border border-amber-200 text-xs text-amber-800 space-y-1.5"></div>
+ 
+            <div class="bg-white rounded-2xl border border-slate-200/80 p-6 shadow-sm">
+              <form id="onboarding-form" data-submit="submitOnboarding" data-args="event" class="space-y-5">
+                <!-- Role Selector -->
+                <div>
+                  <label class="block text-xs font-semibold text-slate-700 mb-2">Account Role</label>
+                  <div class="grid grid-cols-2 gap-3">
+                    <label class="cursor-pointer">
+                      <input type="radio" name="ob-role" value="student" checked data-change="toggleOnboardingRole" class="peer sr-only" />
+                      <div class="p-3 rounded-xl border-2 border-slate-200 peer-checked:border-indigo-600 peer-checked:bg-indigo-50/50 flex items-center justify-center gap-2 text-sm font-semibold text-slate-700 peer-checked:text-indigo-700 transition">
+                        <i class="fa-solid fa-user-graduate"></i> Student
+                      </div>
+                    </label>
+                    <label class="cursor-pointer">
+                      <input type="radio" name="ob-role" value="teacher" data-change="toggleOnboardingRole" class="peer sr-only" />
+                      <div class="p-3 rounded-xl border-2 border-slate-200 peer-checked:border-indigo-600 peer-checked:bg-indigo-50/50 flex items-center justify-center gap-2 text-sm font-semibold text-slate-700 peer-checked:text-indigo-700 transition">
+                        <i class="fa-solid fa-chalkboard-user"></i> Teacher
+                      </div>
+                    </label>
+                  </div>
+                </div>
+ 
+                <!-- Email & Temporary Password -->
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                  <div>
+                    <label class="block text-xs font-semibold text-slate-700 mb-1.5">Email Address *</label>
+                    <input id="ob-email" type="email" required placeholder="e.g., pending.student@bca.edu.np" class="w-full px-3 py-2.5 rounded-xl border border-slate-200 bg-slate-50 text-sm focus:bg-white focus:border-indigo-500 outline-none" />
+                  </div>
+                  <div>
+                    <label class="block text-xs font-semibold text-slate-700 mb-1.5">Temporary Password *</label>
+                    <input id="ob-temp-pass" type="text" required placeholder="Issued by Admin" class="w-full px-3 py-2.5 rounded-xl border border-slate-200 bg-slate-50 text-sm focus:bg-white focus:border-indigo-500 outline-none font-mono" />
+                  </div>
+                </div>
+ 
+                <!-- Phone & Age -->
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                  <div>
+                    <label class="block text-xs font-semibold text-slate-700 mb-1.5">Phone Number *</label>
+                    <input id="ob-phone" type="tel" required placeholder="98XXXXXXXX" class="w-full px-3 py-2.5 rounded-xl border border-slate-200 bg-slate-50 text-sm focus:bg-white focus:border-indigo-500 outline-none" />
+                  </div>
+                  <div>
+                    <label class="block text-xs font-semibold text-slate-700 mb-1.5">Age *</label>
+                    <input id="ob-age" type="number" min="15" max="80" required placeholder="e.g., 21" class="w-full px-3 py-2.5 rounded-xl border border-slate-200 bg-slate-50 text-sm focus:bg-white focus:border-indigo-500 outline-none" />
+                  </div>
+                </div>
+ 
+                <!-- New Password & Confirm Password -->
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                  <div>
+                    <label class="block text-xs font-semibold text-slate-700 mb-1.5">New Password *</label>
+                    <input id="ob-new-pass" type="password" minlength="6" required placeholder="Min. 6 characters" class="w-full px-3 py-2.5 rounded-xl border border-slate-200 bg-slate-50 text-sm focus:bg-white focus:border-indigo-500 outline-none" />
+                  </div>
+                  <div>
+                    <label class="block text-xs font-semibold text-slate-700 mb-1.5">Confirm Password *</label>
+                    <input id="ob-confirm-pass" type="password" minlength="6" required placeholder="Re-enter new password" class="w-full px-3 py-2.5 rounded-xl border border-slate-200 bg-slate-50 text-sm focus:bg-white focus:border-indigo-500 outline-none" />
+                  </div>
+                </div>
+ 
+                <!-- STUDENT ONLY: Semester -->
+                <div id="ob-student-fields">
+                  <label class="block text-xs font-semibold text-slate-700 mb-1.5">Semester (TU BCA 2074) *</label>
+                  <select id="ob-student-sem" class="w-full px-3 py-2.5 rounded-xl border border-slate-200 bg-slate-50 text-sm focus:bg-white focus:border-indigo-500 outline-none"></select>
+                </div>
+ 
+                <!-- TEACHER ONLY: Teaching Semesters + Dynamic Subjects -->
+                <div id="ob-teacher-fields" class="hidden space-y-4">
+                  <div>
+                    <label class="block text-xs font-semibold text-slate-700 mb-2">Teaching Semester(s) *</label>
+                    <div id="ob-teacher-sems-grid" class="grid grid-cols-2 sm:grid-cols-4 gap-2"></div>
+                  </div>
+                  <div>
+                    <label class="block text-xs font-semibold text-slate-700 mb-2">Subjects (TU BCA 2074 — Teacher Only) *</label>
+                    <div id="ob-teacher-subjects-box" class="p-3.5 rounded-xl border border-slate-200 bg-slate-50 max-h-56 overflow-y-auto space-y-2 text-xs text-slate-500">
+                      Select one or more Teaching Semesters above to choose subjects.
+                    </div>
+                  </div>
+                </div>
+ 
+                <div id="ob-error" class="hidden p-3 rounded-xl bg-rose-50 border border-rose-200 text-rose-700 text-xs font-medium"></div>
+ 
+                <div class="pt-2 flex justify-end">
+                  <button type="submit" class="px-6 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-semibold shadow-sm shadow-indigo-200 flex items-center gap-2 transition">
+                    <i class="fa-solid fa-check-circle"></i> Activate Account & Save Profile
+                  </button>
+                </div>
+              </form>
+            </div>
+          </div>
+        </section>
+ 
+        <!-- ==================== VIEW 6: ATTENDANCE REPORTS ==================== -->
+        <section id="view-reports" class="hidden fade-in space-y-5">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+            <div>
+              <h1 class="text-2xl font-bold text-slate-900 tracking-tight">Attendance Records & Reports</h1>
+              <p class="text-sm text-slate-500 mt-0.5">Filter by Date, Semester, Subject, and Status, override statuses inline, or export CSV.</p>
+            </div>
+            <button data-click="exportReportsCSV" class="px-4 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-semibold shadow-sm flex items-center gap-2 transition self-start sm:self-auto">
+              <i class="fa-solid fa-file-csv"></i> Export CSV
+            </button>
+          </div>
+ 
+          <div class="bg-white rounded-2xl border border-slate-200/80 p-4 shadow-sm grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3">
+            <input id="report-date-filter" type="date" data-change="renderReportsTable" class="px-3 py-2 rounded-xl border border-slate-200 bg-slate-50 text-sm outline-none focus:border-indigo-500" />
+            <select id="report-sem-filter" data-change="refreshReportFilters" class="px-3 py-2 rounded-xl border border-slate-200 bg-slate-50 text-sm outline-none focus:border-indigo-500">
+              <option value="">All Semesters</option>
+            </select>
+            <select id="report-sub-filter" data-change="renderReportsTable" class="px-3 py-2 rounded-xl border border-slate-200 bg-slate-50 text-sm outline-none focus:border-indigo-500">
+              <option value="">All Subjects</option>
+            </select>
+            <select id="report-status-filter" data-change="renderReportsTable" class="px-3 py-2 rounded-xl border border-slate-200 bg-slate-50 text-sm outline-none focus:border-indigo-500">
+              <option value="">All Statuses</option>
+              <option value="Present">Present</option>
+              <option value="Late">Late</option>
+              <option value="Absent">Absent</option>
+            </select>
+            <button data-click="clearReportFilters" class="px-3 py-2 rounded-xl text-sm font-medium text-slate-600 hover:bg-slate-100 border border-slate-200 transition">
+              Reset Filters
+            </button>
+          </div>
+ 
+          <div class="bg-white rounded-2xl border border-slate-200/80 shadow-sm overflow-hidden">
+            <div class="overflow-x-auto">
+              <table class="w-full text-left border-collapse text-sm">
+                <thead class="bg-slate-50/80 border-b border-slate-200 text-[11px] uppercase tracking-wider text-slate-500">
+                  <tr>
+                    <th class="py-3 px-4 font-semibold">Date</th>
+                    <th class="py-3 px-4 font-semibold">Student Email</th>
+                    <th class="py-3 px-4 font-semibold">Semester</th>
+                    <th class="py-3 px-4 font-semibold">Subject</th>
+                    <th class="py-3 px-4 font-semibold">Time</th>
+                    <th class="py-3 px-4 font-semibold text-right">Status Override</th>
+                  </tr>
+                </thead>
+                <tbody id="reports-tbody" class="divide-y divide-slate-100"></tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+ 
+      </main>
+    </div>
+  </div>
+ 
+  <!-- ==================== MODAL: QUICK ADD (EMAIL + TEMP PASSWORD ONLY) ==================== -->
+  <div id="quick-add-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/50 backdrop-blur-sm p-4">
+    <div class="bg-white rounded-2xl shadow-xl border border-slate-200 w-full max-w-md overflow-hidden fade-in">
+      <div class="px-5 py-4 border-b border-slate-100 flex items-center justify-between">
+        <h3 id="quick-add-title" class="text-base font-bold text-slate-900">Add Student</h3>
+        <button data-click="closeQuickAddModal" class="w-8 h-8 rounded-lg text-slate-400 hover:bg-slate-100 flex items-center justify-center"><i class="fa-solid fa-xmark"></i></button>
+      </div>
+      <div id="quick-add-form-wrap" class="p-5">
+        <form id="quick-add-form" data-submit="submitQuickAdd" data-args="event" class="space-y-4">
+          <input type="hidden" id="qa-role" value="student" />
+          <p class="text-xs text-slate-500 bg-slate-50 p-3 rounded-xl border border-slate-200">
+            Admin only enters <strong>Email</strong> and <strong>Temporary Password</strong>. The user completes the rest of their profile via <em>Create Account</em>.
+          </p>
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 mb-1.5">Email Address *</label>
+            <input id="qa-email" type="email" required placeholder="user@bca.edu.np" class="w-full px-3 py-2.5 rounded-xl border border-slate-200 text-sm outline-none focus:border-indigo-500" />
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 mb-1.5">Temporary Password *</label>
+            <div class="flex gap-2">
+              <input id="qa-temp-pass" type="text" required placeholder="e.g., Temp@4821" class="flex-1 px-3 py-2.5 rounded-xl border border-slate-200 text-sm font-mono outline-none focus:border-indigo-500" />
+              <button type="button" data-click="generateTempPassword" class="px-3 py-2 rounded-xl bg-indigo-50 hover:bg-indigo-100 text-indigo-700 text-xs font-semibold transition shrink-0">
+                <i class="fa-solid fa-wand-magic-sparkles"></i> Generate
+              </button>
+            </div>
+          </div>
+          <div class="pt-2 flex justify-end gap-2">
+            <button type="button" data-click="closeQuickAddModal" class="px-4 py-2 rounded-xl text-sm font-semibold text-slate-600 hover:bg-slate-100">Cancel</button>
+            <button type="submit" class="px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-semibold">Create Pending Account</button>
+          </div>
+        </form>
+      </div>
+      <!-- Credential summary shown after creation -->
+      <div id="quick-add-success" class="hidden p-5 space-y-4">
+        <div class="text-center">
+          <div class="w-12 h-12 rounded-full bg-emerald-100 text-emerald-600 flex items-center justify-center mx-auto mb-2">
+            <i class="fa-solid fa-check text-xl"></i>
+          </div>
+          <h4 class="font-bold text-slate-900">Pending Account Created!</h4>
+          <p class="text-xs text-slate-500 mt-1">Share these credentials so the user can activate their account in the <strong>Create Account</strong> portal.</p>
+        </div>
+        <div id="qa-summary-box" class="bg-slate-50 border border-slate-200 rounded-xl p-3.5 text-xs font-mono space-y-1 text-slate-700"></div>
+        <div class="flex gap-2">
+          <button data-click="copyCredentialSummary" class="flex-1 px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-semibold flex items-center justify-center gap-2">
+            <i class="fa-regular fa-copy"></i> Copy Credentials
+          </button>
+          <button data-click="closeQuickAddModal" class="px-4 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-sm font-semibold">Done</button>
+        </div>
+      </div>
+    </div>
+  </div>
+ 
+  <!-- ==================== MODAL: PROFILE VIEW ==================== -->
+  <div id="profile-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/50 backdrop-blur-sm p-4">
+    <div class="bg-white rounded-2xl shadow-xl border border-slate-200 w-full max-w-md overflow-hidden fade-in">
+      <div class="px-5 py-4 border-b border-slate-100 flex items-center justify-between">
+        <h3 class="text-base font-bold text-slate-900">Account Profile</h3>
+        <button data-click="closeProfileModal" class="w-8 h-8 rounded-lg text-slate-400 hover:bg-slate-100 flex items-center justify-center"><i class="fa-solid fa-xmark"></i></button>
+      </div>
+      <div id="profile-modal-body" class="p-5 space-y-4"></div>
+      <div class="px-5 py-3 bg-slate-50 border-t border-slate-100 flex justify-end">
+        <button data-click="closeProfileModal" class="px-4 py-2 rounded-xl bg-white border border-slate-200 text-slate-700 text-sm font-semibold hover:bg-slate-100">Close</button>
+      </div>
+    </div>
+  </div>
+ 
+  <!-- ==================== MODAL: EDIT PROFILE ==================== -->
+  <div id="edit-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/50 backdrop-blur-sm p-4">
+    <div class="bg-white rounded-2xl shadow-xl border border-slate-200 w-full max-w-md overflow-hidden fade-in">
+      <div class="px-5 py-4 border-b border-slate-100 flex items-center justify-between">
+        <h3 class="text-base font-bold text-slate-900">Edit Account</h3>
+        <button data-click="closeEditModal" class="w-8 h-8 rounded-lg text-slate-400 hover:bg-slate-100 flex items-center justify-center"><i class="fa-solid fa-xmark"></i></button>
+      </div>
+      <form id="edit-form" data-submit="saveEdit" data-args="event" class="p-5 space-y-4">
+        <input type="hidden" id="edit-id" />
+        <input type="hidden" id="edit-role" />
+        <div>
+          <label class="block text-xs font-semibold text-slate-600 mb-1">Email</label>
+          <input id="edit-email" type="email" required class="w-full px-3 py-2 rounded-xl border border-slate-200 text-sm outline-none focus:border-indigo-500" />
+        </div>
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-semibold text-slate-600 mb-1">Phone</label>
+            <input id="edit-phone" type="tel" class="w-full px-3 py-2 rounded-xl border border-slate-200 text-sm outline-none focus:border-indigo-500" />
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-600 mb-1">Age</label>
+            <input id="edit-age" type="number" class="w-full px-3 py-2 rounded-xl border border-slate-200 text-sm outline-none focus:border-indigo-500" />
+          </div>
+        </div>
+        <div id="edit-student-sem-wrap">
+          <label class="block text-xs font-semibold text-slate-600 mb-1">Semester</label>
+          <select id="edit-student-sem" class="w-full px-3 py-2 rounded-xl border border-slate-200 text-sm outline-none focus:border-indigo-500"></select>
+        </div>
+        <div>
+          <label class="block text-xs font-semibold text-slate-600 mb-1">Status</label>
+          <select id="edit-status" class="w-full px-3 py-2 rounded-xl border border-slate-200 text-sm outline-none focus:border-indigo-500">
+            <option value="Active">Active</option>
+            <option value="Pending Activation">Pending Activation</option>
+          </select>
+        </div>
+        <div class="pt-2 flex justify-end gap-2">
+          <button type="button" data-click="closeEditModal" class="px-4 py-2 rounded-xl text-sm font-semibold text-slate-600 hover:bg-slate-100">Cancel</button>
+          <button type="submit" class="px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-semibold">Save Changes</button>
+        </div>
+      </form>
+    </div>
+  </div>
+ 
+  <!-- ==================== MODAL: DELETE CONFIRMATION ==================== -->
+  <div id="delete-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/50 backdrop-blur-sm p-4">
+    <div class="bg-white rounded-2xl shadow-xl border border-slate-200 w-full max-w-sm p-5 text-center fade-in">
+      <div class="w-12 h-12 rounded-full bg-rose-100 text-rose-600 flex items-center justify-center mx-auto mb-3">
+        <i class="fa-solid fa-trash-can text-xl"></i>
+      </div>
+      <h3 class="text-base font-bold text-slate-900">Delete Account?</h3>
+      <p id="delete-modal-text" class="text-xs text-slate-500 mt-1 mb-5">This action cannot be undone.</p>
+      <div class="flex gap-2">
+        <button data-click="closeDeleteModal" class="flex-1 px-4 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-sm font-semibold">Cancel</button>
+        <button data-click="confirmDelete" class="flex-1 px-4 py-2 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-sm font-semibold">Delete</button>
+      </div>
+    </div>
+  </div>
+ 
+  <!-- ==================== SCRIPT ==================== -->
+  <script>
+    // ---------- OFFICIAL TU BCA NEPAL SYLLABUS 2074 ----------
+    const TU_BCA_2074 = {
+      '1st Semester': [
+        'Computer Fundamentals & Applications',
+        'Society and Technology',
+        'English I',
+        'Mathematics I',
+        'Digital Logic'
+      ],
+      '2nd Semester': [
+        'C Programming',
+        'Financial Accounting',
+        'English II',
+        'Mathematics II',
+        'Microprocessor and Computer Architecture'
+      ],
+      '3rd Semester': [
+        'Data Structures and Algorithms',
+        'Probability and Statistics',
+        'System Analysis and Design',
+        'OOP in Java',
+        'Web Technology'
+      ],
+      '4th Semester': [
+        'Operating System',
+        'Numerical Methods',
+        'Software Engineering',
+        'Scripting Language',
+        'Database Management System',
+        'Project I'
+      ],
+      '5th Semester': [
+        'MIS and E-Business',
+        'DotNet Technology',
+        'Computer Networking',
+        'Introduction to Management',
+        'Computer Graphics and Animation'
+      ],
+      '6th Semester': [
+        'Mobile Programming',
+        'Distributed System',
+        'Applied Economics',
+        'Advanced Java Programming',
+        'Network Programming',
+        'Project II'
+      ],
+      '7th Semester': [
+        'Cyber Law and Professional Ethics',
+        'Cloud Computing',
+        'Internship',
+        'Elective I (Image Processing / Database Admin / etc.)',
+        'Elective II (Network Admin / E-Governance / etc.)'
+      ],
+      '8th Semester': [
+        'Operations Research',
+        'Project III',
+        'Elective III (GIS / Multimedia / etc.)',
+        'Elective IV (IT in Banking / etc.)'
+      ]
+    };
+ 
+    const SEMESTERS = Object.keys(TU_BCA_2074);
+    const TODAY = new Date().toISOString().split('T')[0];
+ 
+    const DEFAULT_STATE = { students: [], teachers: [], logs: [], courses: [], enrollments: [], users: [], studentProfiles: [] };
+
+    let state = JSON.parse(JSON.stringify(DEFAULT_STATE));
+    let trendChart = null;
+    let semesterChart = null;
+    let deleteTarget = { role: null, id: null };
+    let lastCredentialSummary = '';
+ 
+    // QR Live Session State
+    let qrSession = {
+      active: false,
+      paused: false,
+      semester: '',
+      subject: '',
+      intervalSec: 15,
+      remainingSec: 15,
+      timerId: null,
+      token: '',
+      rosterMap: {} // email -> { status, time }
+    };
+ 
+    const API_BASE_URL = ['localhost', '127.0.0.1'].includes(window.location.hostname)
+      ? 'http://localhost:8080'
+      : 'https://smart-attendance-1d1r.onrender.com';
+
+    async function apiRequest(path, method = 'GET', body = undefined) {
+      const response = await fetch(`${API_BASE_URL}${path}`, {
+        method,
+        headers: { 'Authorization': `Bearer ${localStorage.getItem('jwt_token') || ''}`, ...(body === undefined ? {} : { 'Content-Type': 'application/json' }) },
+        ...(body === undefined ? {} : { body: JSON.stringify(body) })
+      });
+      const isJson = response.headers.get('content-type')?.includes('application/json');
+      const data = isJson ? await response.json().catch(() => null) : null;
+      if (response.status === 401 || response.status === 403) {
+        localStorage.removeItem('jwt_token'); localStorage.removeItem('user_info');
+        window.location.replace('login.html');
+        throw new Error('Your admin session expired or does not have permission. Please sign in again.');
+      }
+      if (!response.ok) throw new Error(data?.message || `Request failed (${response.status})`);
+      return data;
+    }
+    const apiGet = path => apiRequest(path);
+    const apiPost = (path, body) => apiRequest(path, 'POST', body);
+    const apiPut = (path, body) => apiRequest(path, 'PUT', body);
+    const apiDelete = path => apiRequest(path, 'DELETE');
+    const semesterLabel = value => {
+      if (!value) return '';
+      if (String(value).includes('Semester')) return String(value);
+      const number = Number(value);
+      const suffix = number === 1 ? 'st' : number === 2 ? 'nd' : number === 3 ? 'rd' : 'th';
+      return `${number}${suffix} Semester`;
+    };
+    const semesterNumber = value => Number.parseInt(String(value || '').match(/\d+/)?.[0] || '', 10) || null;
+
+    async function refreshBackendState() {
+      const [users, profiles, courses, enrollments, attendance] = await Promise.all([
+        apiGet('/api/users'), apiGet('/api/students'), apiGet('/api/courses'), apiGet('/api/enrollments'), apiGet('/api/attendance')
+      ]);
+      state.users = users || []; state.studentProfiles = profiles || []; state.courses = courses || []; state.enrollments = enrollments || [];
+      const profileByEmail = new Map(state.studentProfiles.map(profile => [profile.email.toLowerCase(), profile]));
+      state.students = state.users.filter(user => user.role === 'STUDENT').map(user => {
+        const profile = profileByEmail.get(user.email.toLowerCase());
+        return { id: String(profile?.id ?? `user-${user.id}`), userId: user.id, studentId: profile?.id ?? null,
+          username: user.username, name: profile?.name || user.fullName || user.username, email: user.email,
+          tempPassword: '', phone: profile?.phoneNumber || user.phoneNumber || '', age: profile?.age ?? user.age ?? '', semester: semesterLabel(profile?.semester), status: user.activated === false ? 'Pending Activation' : 'Active' };
+      });
+      const linkedEmails = new Set(state.students.map(student => student.email.toLowerCase()));
+      state.studentProfiles.filter(profile => !linkedEmails.has(profile.email.toLowerCase())).forEach(profile => state.students.push({
+        id: String(profile.id), userId: null, studentId: profile.id, username: profile.username, name: profile.name,
+        email: profile.email, tempPassword: '', phone: profile.phoneNumber || '', age: profile.age ?? '', semester: semesterLabel(profile.semester), status: 'Active'
+      }));
+      state.teachers = state.users.filter(user => user.role === 'TEACHER').map(user => {
+        const taught = state.courses.filter(course => course.teacherId === user.id);
+        return { id: String(user.id), userId: user.id, username: user.username, email: user.email, tempPassword: '', phone: user.phoneNumber || '', age: user.age ?? '',
+          teachingSemesters: [...new Set(taught.map(course => semesterLabel(course.semester)).filter(Boolean))], subjects: taught.map(course => course.name),
+          status: user.activated === false ? 'Pending Activation' : 'Active' };
+      });
+      const studentById = new Map(state.students.filter(student => student.studentId).map(student => [student.studentId, student]));
+      const courseById = new Map(state.courses.map(course => [course.id, course]));
+      const enrollmentById = new Map(state.enrollments.map(enrollment => [enrollment.id, enrollment]));
+      state.logs = (attendance || []).map(record => {
+        const enrollment = enrollmentById.get(record.enrollmentId); const student = studentById.get(enrollment?.studentId); const course = courseById.get(enrollment?.courseId);
+        const status = String(record.status || '').toLowerCase();
+        return { id: record.id, enrollmentId: record.enrollmentId, date: record.attendanceDate, studentEmail: student?.email || 'Unknown student',
+          semester: semesterLabel(course?.semester), subject: course?.name || 'Unknown course', time: '—',
+          status: status === 'present' ? 'Present' : status === 'late' ? 'Late' : 'Absent' };
+      }).sort((a, b) => String(b.date).localeCompare(String(a.date)));
+    }
+
+    function saveState() { /* API mutations persist changes in the database. */ }
+
+    window.onload = async function () {
+      let adminSession = null;
+      try { adminSession = JSON.parse(localStorage.getItem('user_info') || 'null'); } catch (e) {}
+      if (!localStorage.getItem('jwt_token') || !adminSession || adminSession.role !== 'ADMIN') { window.location.replace('login.html'); return; }
+      try {
+        await refreshBackendState();
+        initDropdowns(); initOnboardingTeacherSems(); initCharts(); switchView('dashboard'); renderAll();
+      } catch (error) { showToast(error.message || 'Could not load admin data from the backend.', 'error'); }
+    };
+
+    function initDropdowns() {
+      const semOpts = SEMESTERS.map(s => `<option value="${s}">${s}</option>`).join('');
+      document.getElementById('qr-sem-select').innerHTML = semOpts;
+      document.getElementById('ob-student-sem').innerHTML = semOpts;
+      document.getElementById('edit-student-sem').innerHTML = semOpts;
+ 
+      document.getElementById('student-sem-filter').innerHTML = `<option value="">All Semesters</option>` + semOpts;
+      document.getElementById('teacher-sem-filter').innerHTML = `<option value="">All Semesters</option>` + semOpts;
+      document.getElementById('report-sem-filter').innerHTML = `<option value="">All Semesters</option>` + semOpts;
+ 
+      populateQRSubjects();
+      populateReportSubjects();
+    }
+ 
+    function populateQRSubjects() {
+      const sem = document.getElementById('qr-sem-select').value;
+      const subs = TU_BCA_2074[sem] || [];
+      document.getElementById('qr-sub-select').innerHTML = subs.map(s => `<option value="${s}">${s}</option>`).join('');
+    }
+ 
+    function populateReportSubjects() {
+      const sem = document.getElementById('report-sem-filter').value;
+      const subs = sem ? (TU_BCA_2074[sem] || []) : Object.values(TU_BCA_2074).flat();
+      document.getElementById('report-sub-filter').innerHTML = `<option value="">All Subjects</option>` + subs.map(s => `<option value="${s}">${s}</option>`).join('');
+    }
+ 
+    function renderAll() {
+      renderKPIs();
+      renderPendingHints();
+      renderRecentCheckins();
+      renderStudentsTable();
+      renderTeachersTable();
+      renderReportsTable();
+      updateCharts();
+    }
+ 
+    // ---------- NAVIGATION ----------
+    function switchView(viewName) {
+      document.querySelectorAll('main > section').forEach(s => s.classList.add('hidden'));
+      const el = document.getElementById(`view-${viewName}`);
+      if (el) el.classList.remove('hidden');
+ 
+      document.querySelectorAll('.nav-btn').forEach(btn => {
+        const active = btn.dataset.nav === viewName;
+        btn.className = active
+          ? 'nav-btn w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-semibold transition bg-indigo-50 text-indigo-700'
+          : 'nav-btn w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-medium transition text-slate-600 hover:bg-slate-100';
+      });
+      toggleMobileSidebar(false);
+    }
+ 
+    function toggleMobileSidebar(open) {
+      const sb = document.getElementById('sidebar');
+      const bd = document.getElementById('sidebar-backdrop');
+      sb.classList.toggle('-translate-x-full', !open);
+      bd.classList.toggle('hidden', !open);
+    }
+ 
+    // ---------- TOAST ----------
+    function showToast(msg, type = 'success') {
+      const colors = {
+        success: 'bg-emerald-600 text-white',
+        info: 'bg-indigo-600 text-white',
+        warning: 'bg-amber-500 text-white',
+        error: 'bg-rose-600 text-white'
+      };
+      const t = document.createElement('div');
+      t.className = `pointer-events-auto flex items-center gap-2 px-4 py-3 rounded-xl shadow-lg text-sm font-medium fade-in ${colors[type] || colors.info}`;
+      t.innerHTML = `<i class="fa-solid fa-circle-info"></i><span>${msg}</span>`;
+      document.getElementById('toast-container').appendChild(t);
+      setTimeout(() => {
+        t.style.opacity = '0';
+        t.style.transition = 'opacity 0.3s';
+        setTimeout(() => t.remove(), 300);
+      }, 3200);
+    }
+ 
+    // ---------- KPIs & CHARTS ----------
+    function renderKPIs() {
+      const stuPending = state.students.filter(s => s.status === 'Pending Activation').length;
+      const tchPending = state.teachers.filter(t => t.status === 'Pending Activation').length;
+      const totalPending = stuPending + tchPending;
+ 
+      document.getElementById('kpi-students').textContent = state.students.length;
+      document.getElementById('kpi-students-pending').textContent = `${stuPending} pending`;
+      document.getElementById('kpi-teachers').textContent = state.teachers.length;
+      document.getElementById('kpi-teachers-pending').textContent = `${tchPending} pending`;
+      document.getElementById('nav-student-count').textContent = state.students.length;
+      document.getElementById('nav-teacher-count').textContent = state.teachers.length;
+ 
+      const pBadge = document.getElementById('nav-pending-badge');
+      pBadge.textContent = totalPending;
+      pBadge.classList.toggle('hidden', totalPending === 0);
+ 
+      document.getElementById('kpi-sessions').textContent = qrSession.active ? 1 : 0;
+      const pill = document.getElementById('kpi-session-pill');
+      pill.textContent = qrSession.active ? 'LIVE' : 'Standby';
+      pill.className = qrSession.active
+        ? 'text-xs font-semibold text-emerald-700 bg-emerald-100 px-2 py-0.5 rounded-full'
+        : 'text-xs font-semibold text-slate-500 bg-slate-100 px-2 py-0.5 rounded-full';
+ 
+      const todayLogs = state.logs.filter(l => l.date === TODAY);
+      const attended = todayLogs.filter(l => l.status === 'Present' || l.status === 'Late').length;
+      const rate = todayLogs.length ? Math.round((attended / todayLogs.length) * 100) : 0;
+      document.getElementById('kpi-rate').textContent = `${rate}%`;
+    }
+ 
+    function renderRecentCheckins() {
+      const el = document.getElementById('recent-checkins-list');
+      const items = state.logs.slice(0, 6);
+      if (!items.length) {
+        el.innerHTML = `<p class="text-xs text-slate-400 col-span-full py-4 text-center">No check-ins recorded yet.</p>`;
+        return;
+      }
+      el.innerHTML = items.map(l => `
+        <div class="p-3 rounded-xl border border-slate-100 bg-slate-50/70 flex items-center justify-between gap-2">
+          <div class="min-w-0">
+            <p class="text-xs font-semibold text-slate-800 truncate">${l.studentEmail}</p>
+            <p class="text-[11px] text-slate-500 truncate">${l.semester} • ${l.time}</p>
+          </div>
+          ${statusBadge(l.status)}
+        </div>
+      `).join('');
+    }
+ 
+    function initCharts() {
+      trendChart = new Chart(document.getElementById('trendChart').getContext('2d'), {
+        type: 'bar',
+        data: {
+          labels: ['Day 1', 'Day 2', 'Day 3', 'Day 4', 'Day 5', 'Day 6', 'Today'],
+          datasets: [
+            { label: 'Present', data: [18, 22, 20, 24, 21, 19, 0], backgroundColor: '#10b981', borderRadius: 6 },
+            { label: 'Late', data: [2, 1, 3, 1, 2, 2, 0], backgroundColor: '#f59e0b', borderRadius: 6 },
+            { label: 'Absent', data: [2, 1, 0, 1, 2, 3, 0], backgroundColor: '#f43f5e', borderRadius: 6 }
+          ]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: { legend: { position: 'bottom', labels: { boxWidth: 10, usePointStyle: true } } },
+          scales: { x: { stacked: true, grid: { display: false } }, y: { stacked: true, beginAtZero: true } }
+        }
+      });
+ 
+      semesterChart = new Chart(document.getElementById('semesterChart').getContext('2d'), {
+        type: 'bar',
+        data: {
+          labels: SEMESTERS.map(s => s.replace(' Semester', '')),
+          datasets: [{ label: 'Students', data: [], backgroundColor: '#4f46e5', borderRadius: 6 }]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: { legend: { display: false } },
+          scales: { y: { beginAtZero: true, ticks: { stepSize: 1 } }, x: { grid: { display: false } } }
+        }
+      });
+      updateCharts();
+    }
+ 
+    function updateCharts() {
+      if (trendChart) {
+        const days = Array.from({ length: 7 }, (_, index) => {
+          const date = new Date(); date.setDate(date.getDate() - (6 - index));
+          return date.toISOString().split('T')[0];
+        });
+        trendChart.data.labels = days.map((date, index) => index === 6 ? 'Today' : `Day ${index + 1}`);
+        trendChart.data.datasets.forEach(dataset => {
+          const wanted = dataset.label;
+          dataset.data = days.map(date => state.logs.filter(log => log.date === date && log.status === wanted).length);
+        });
+        trendChart.update();
+      }
+      if (semesterChart) {
+        semesterChart.data.datasets[0].data = SEMESTERS.map(sem =>
+          state.students.filter(s => s.semester === sem && s.status === 'Active').length
+        );
+        semesterChart.update();
+      }
+    }
+ 
+    // ---------- AUTOMATED QR ATTENDANCE ----------
+    function generateToken() {
+      return `BCA74-${Math.random().toString(36).substring(2, 8).toUpperCase()}-${Date.now().toString().slice(-4)}`;
+    }
+ 
+    function renderQRCode(token = qrSession.token) {
+      const box = document.getElementById('qrcode');
+      box.innerHTML = '';
+      qrSession.token = token;
+      document.getElementById('qr-token-text').textContent = qrSession.token;
+      const scanUrl = new URL('scan.html', window.location.href);
+      scanUrl.searchParams.set('token', qrSession.token);
+      new QRCode(box, { text: scanUrl.toString(), width: 196, height: 196, colorDark: '#0f172a', colorLight: '#ffffff', correctLevel: QRCode.CorrectLevel.H });
+    }
+
+    async function startQRSession() {
+      if (qrSession.timerId) clearInterval(qrSession.timerId);
+      qrSession.semester = document.getElementById('qr-sem-select').value;
+      qrSession.subject = document.getElementById('qr-sub-select').value;
+      qrSession.intervalSec = parseInt(document.getElementById('qr-interval-select').value, 10);
+      qrSession.remainingSec = qrSession.intervalSec;
+      const course = state.courses.find(item => semesterLabel(item.semester) === qrSession.semester && item.name === qrSession.subject);
+      if (!course) { showToast('Create this course in the system before starting QR attendance.', 'error'); return; }
+      let session;
+      try { session = await apiPost('/api/attendance/sessions', { courseId: course.id, title: `${qrSession.semester} — ${qrSession.subject}`, durationMinutes: 30 }); }
+      catch (error) { showToast(error.message, 'error'); return; }
+      qrSession.id = session.id; qrSession.active = true; qrSession.paused = false; qrSession.rosterMap = {};
+      const semStudents = state.students.filter(student => student.status === 'Active' && student.semester === qrSession.semester);
+      semStudents.forEach(student => {
+        const enrollment = state.enrollments.find(item => item.studentId === student.studentId && item.courseId === course.id);
+        const recorded = state.logs.find(log => log.date === TODAY && log.enrollmentId === enrollment?.id);
+        qrSession.rosterMap[student.email] = { status: recorded?.status || 'Absent', time: recorded?.time || '—' };
+      });
+      document.getElementById('qr-inactive-placeholder').classList.add('hidden');
+      document.getElementById('qr-active-panel').classList.remove('hidden');
+      document.getElementById('qr-active-sem-label').textContent = qrSession.semester;
+      document.getElementById('qr-active-sub-label').textContent = qrSession.subject;
+      document.getElementById('qr-status-badge').textContent = 'LIVE SESSION';
+      document.getElementById('qr-status-badge').className = 'px-2.5 py-1 rounded-full text-xs font-bold bg-emerald-100 text-emerald-700';
+      document.getElementById('sidebar-live-badge').classList.remove('hidden');
+      document.getElementById('btn-pause-session').innerHTML = '<i class="fa-solid fa-pause"></i> Pause';
+      const simSel = document.getElementById('sim-student-select'); const simBtn = document.getElementById('btn-simulate-scan');
+      simSel.disabled = semStudents.length === 0; simBtn.disabled = semStudents.length === 0;
+      simSel.innerHTML = semStudents.length ? semStudents.map(student => `<option value="${student.email}">${student.email}</option>`).join('') : `<option value="">No active students in ${qrSession.semester}</option>`;
+      renderQRCode(session.token); updateCountdownUI(); renderLiveRoster(); renderKPIs();
+      qrSession.timerId = setInterval(() => {
+        if (qrSession.paused) return;
+        qrSession.remainingSec--;
+        if (qrSession.remainingSec <= 0) { manualRefreshQR(); qrSession.remainingSec = qrSession.intervalSec; }
+        updateCountdownUI();
+      }, 1000);
+      showToast(`Live QR started for ${qrSession.semester} — ${qrSession.subject}`, 'success');
+    }
+
+    function updateCountdownUI() {
+      document.getElementById('qr-countdown-label').textContent = `${qrSession.remainingSec}s`;
+      const pct = (qrSession.remainingSec / qrSession.intervalSec) * 100;
+      const bar = document.getElementById('qr-progress-bar');
+      bar.style.width = `${pct}%`;
+      bar.className = pct < 30
+        ? 'h-full bg-amber-500 rounded-full transition-all duration-1000 ease-linear'
+        : 'h-full bg-indigo-600 rounded-full transition-all duration-1000 ease-linear';
+    }
+ 
+    function togglePauseQR() {
+      if (!qrSession.active) return;
+      qrSession.paused = !qrSession.paused;
+      document.getElementById('btn-pause-session').innerHTML = qrSession.paused
+        ? '<i class="fa-solid fa-play"></i> Resume'
+        : '<i class="fa-solid fa-pause"></i> Pause';
+    }
+ 
+    async function manualRefreshQR() {
+      if (!qrSession.active) return;
+      try {
+        const session = await apiPost(`/api/attendance/sessions/${qrSession.id}/refresh`, {});
+        renderQRCode(session.token); qrSession.remainingSec = qrSession.intervalSec; updateCountdownUI();
+      } catch (error) { showToast(error.message, 'error'); }
+    }
+
+    async function endQRSession() {
+      if (qrSession.timerId) clearInterval(qrSession.timerId);
+      try { if (qrSession.id) await apiPut(`/api/attendance/sessions/${qrSession.id}/end`, {}); }
+      catch (error) { showToast(error.message, 'error'); return; }
+      qrSession.active = false;
+      document.getElementById('qr-active-panel').classList.add('hidden');
+      document.getElementById('qr-inactive-placeholder').classList.remove('hidden');
+      document.getElementById('qr-status-badge').textContent = 'Inactive';
+      document.getElementById('qr-status-badge').className = 'px-2.5 py-1 rounded-full text-xs font-semibold bg-slate-100 text-slate-600';
+      document.getElementById('sidebar-live-badge').classList.add('hidden');
+      document.getElementById('sim-student-select').disabled = true;
+      document.getElementById('btn-simulate-scan').disabled = true;
+      renderKPIs(); showToast('QR session ended', 'success');
+    }
+
+    function copyQRToken() {
+      const scanUrl = new URL('scan.html', window.location.href);
+      scanUrl.searchParams.set('token', qrSession.token);
+      copyToClipboard(scanUrl.toString());
+      showToast('Student attendance link copied!', 'info');
+    }
+ 
+    function simulateStudentScan() {
+      if (!qrSession.active) return;
+      const email = document.getElementById('sim-student-select').value;
+      if (!email) return;
+      markRosterStatus(email, 'Present', true);
+    }
+ 
+    async function markRosterStatus(email, status, fromQR = false) {
+      const student = state.students.find(item => item.email.toLowerCase() === email.toLowerCase());
+      const course = state.courses.find(item => semesterLabel(item.semester) === qrSession.semester && item.name === qrSession.subject);
+      const enrollment = state.enrollments.find(item => item.studentId === student?.studentId && item.courseId === course?.id);
+      if (!student?.studentId || !course || !enrollment) { showToast('This student does not have an enrollment in the selected course.', 'error'); return; }
+      const existing = state.logs.find(log => log.date === TODAY && log.enrollmentId === enrollment.id);
+      const payload = { enrollmentId: enrollment.id, attendanceDate: TODAY, status: status.toUpperCase() };
+      try {
+        if (existing) await apiPut(`/api/attendance/${existing.id}`, payload);
+        else await apiPost('/api/attendance', payload);
+        qrSession.rosterMap[email] = { status, time: status === 'Absent' ? '—' : new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }) };
+        await refreshBackendState(); renderLiveRoster(); renderAll();
+        showToast(`${email} marked ${status}${fromQR ? ' via QR' : ''}`, status === 'Present' ? 'success' : 'warning');
+      } catch (error) { showToast(error.message, 'error'); }
+    }
+
+    function renderLiveRoster() {
+      const tbody = document.getElementById('live-roster-tbody');
+      const emails = Object.keys(qrSession.rosterMap);
+      const presentCount = emails.filter(e => qrSession.rosterMap[e].status === 'Present').length;
+      const absentCount = emails.length - presentCount;
+      document.getElementById('roster-present').textContent = presentCount;
+      document.getElementById('roster-absent').textContent = absentCount;
+ 
+      if (!emails.length) {
+        tbody.innerHTML = `<tr><td colspan="4" class="py-8 text-center text-slate-400 text-xs">No active students registered in ${qrSession.semester}.</td></tr>`;
+        return;
+      }
+      tbody.innerHTML = emails.map(email => {
+        const entry = qrSession.rosterMap[email];
+        const nextStatus = entry.status === 'Present' ? 'Absent' : 'Present';
+        return `
+          <tr class="hover:bg-slate-50">
+            <td class="py-2.5 px-2 font-medium text-slate-800">${email.split('@')[0]}</td>
+            <td class="py-2.5 px-2 text-xs text-slate-500">${email}</td>
+            <td class="py-2.5 px-2">${statusBadge(entry.status)}</td>
+            <td class="py-2.5 px-2 text-right">
+              <button data-click="markRosterStatus" data-args="'${email}', '${nextStatus}'" class="px-2.5 py-1 rounded-lg border border-slate-200 text-xs font-semibold hover:bg-slate-100 text-slate-700 transition">
+                Set ${nextStatus}
+              </button>
+            </td>
+          </tr>
+        `;
+      }).join('');
+    }
+ 
+    // ---------- QUICK ADD (ADMIN: EMAIL + TEMP PASSWORD ONLY) ----------
+    function openQuickAddModal(role) {
+      document.getElementById('qa-role').value = role;
+      document.getElementById('quick-add-title').textContent = role === 'student' ? 'Add Student (Quick Invite)' : 'Add Teacher (Quick Invite)';
+      document.getElementById('quick-add-form').reset();
+      document.getElementById('quick-add-form-wrap').classList.remove('hidden');
+      document.getElementById('quick-add-success').classList.add('hidden');
+      generateTempPassword();
+      const modal = document.getElementById('quick-add-modal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    }
+ 
+    function closeQuickAddModal() {
+      const modal = document.getElementById('quick-add-modal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+ 
+    function generateTempPassword() {
+      const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+      let code = '';
+      for (let i = 0; i < 4; i++) code += chars[Math.floor(Math.random() * chars.length)];
+      document.getElementById('qa-temp-pass').value = `BCA@${code}${Math.floor(10 + Math.random() * 89)}`;
+    }
+ 
+    async function submitQuickAdd(e) {
+      e.preventDefault();
+      const role = document.getElementById('qa-role').value;
+      const email = document.getElementById('qa-email').value.trim().toLowerCase();
+      const tempPassword = document.getElementById('qa-temp-pass').value.trim();
+      const username = email.split('@')[0].replace(/[^A-Za-z0-9._-]/g, '').slice(0, 50).padEnd(3, '0');
+      try {
+        await apiPost('/api/users', { username, email, password: tempPassword, role: role.toUpperCase(), activationRequired: true });
+        await refreshBackendState(); renderAll();
+        lastCredentialSummary = `Role: ${role.toUpperCase()}\nEmail: ${email}\nTemporary Password: ${tempPassword}\nStatus: Pending Activation`;
+        document.getElementById('qa-summary-box').textContent = lastCredentialSummary;
+        document.getElementById('quick-add-form-wrap').classList.add('hidden');
+        document.getElementById('quick-add-success').classList.remove('hidden');
+        showToast(`${role === 'student' ? 'Student' : 'Teacher'} pending account created!`, 'success');
+      } catch (error) { showToast(error.message, 'error'); }
+    }
+
+    function copyCredentialSummary() {
+      copyToClipboard(lastCredentialSummary);
+      showToast('Credentials copied to clipboard!', 'info');
+    }
+ 
+    // ---------- CREATE ACCOUNT / COMPLETE PROFILE (SELF-ONBOARDING) ----------
+    function renderPendingHints() {
+      const box = document.getElementById('pending-hints-box');
+      const pendingStudents = state.students.filter(student => student.status === 'Pending Activation');
+      const pendingTeachers = state.teachers.filter(teacher => teacher.status === 'Pending Activation');
+      if (!pendingStudents.length && !pendingTeachers.length) { box.classList.add('hidden'); return; }
+      box.classList.remove('hidden');
+      const lines = [
+        ...pendingStudents.map(student => `<div><strong>Student:</strong> <code>${student.email}</code> | Awaiting account activation</div>`),
+        ...pendingTeachers.map(teacher => `<div><strong>Teacher:</strong> <code>${teacher.email}</code> | Awaiting account activation</div>`)
+      ];
+      box.innerHTML = `<p class="font-bold text-amber-900"><i class="fa-solid fa-lightbulb mr-1"></i> Pending Accounts:</p>${lines.join('')}`;
+    }
+
+    function initOnboardingTeacherSems() {
+      const grid = document.getElementById('ob-teacher-sems-grid');
+      grid.innerHTML = SEMESTERS.map(sem => `
+        <label class="flex items-center gap-2 p-2 rounded-xl border border-slate-200 bg-slate-50 cursor-pointer hover:bg-indigo-50/50 text-xs font-medium text-slate-700">
+          <input type="checkbox" value="${sem}" data-change="updateOnboardingSubjects" class="ob-tch-sem rounded text-indigo-600 focus:ring-indigo-500" />
+          <span>${sem.replace(' Semester', ' Sem')}</span>
+        </label>
+      `).join('');
+    }
+ 
+    function toggleOnboardingRole() {
+      const role = document.querySelector('input[name="ob-role"]:checked').value;
+      document.getElementById('ob-student-fields').classList.toggle('hidden', role !== 'student');
+      document.getElementById('ob-teacher-fields').classList.toggle('hidden', role !== 'teacher');
+      document.getElementById('ob-error').classList.add('hidden');
+    }
+ 
+    function updateOnboardingSubjects() {
+      const checkedSems = [...document.querySelectorAll('.ob-tch-sem:checked')].map(el => el.value);
+      const box = document.getElementById('ob-teacher-subjects-box');
+      if (!checkedSems.length) {
+        box.innerHTML = 'Select one or more Teaching Semesters above to choose subjects.';
+        return;
+      }
+      let html = '';
+      checkedSems.forEach(sem => {
+        const subs = TU_BCA_2074[sem] || [];
+        html += `<div class="mb-2"><p class="font-bold text-indigo-700 mb-1">${sem}</p><div class="grid grid-cols-1 sm:grid-cols-2 gap-1.5">`;
+        subs.forEach(sub => {
+          html += `
+            <label class="flex items-center gap-2 p-1.5 rounded-lg bg-white border border-slate-200 cursor-pointer hover:border-indigo-300">
+              <input type="checkbox" value="${sub}" data-semester="${sem}" class="ob-tch-sub rounded text-indigo-600" />
+              <span class="text-slate-700">${sub}</span>
+            </label>
+          `;
+        });
+        html += `</div></div>`;
+      });
+      box.innerHTML = html;
+    }
+ 
+    async function submitOnboarding(e) {
+      e.preventDefault();
+      const errBox = document.getElementById('ob-error'); errBox.classList.add('hidden');
+      const role = document.querySelector('input[name="ob-role"]:checked').value;
+      const email = document.getElementById('ob-email').value.trim().toLowerCase();
+      const tempPass = document.getElementById('ob-temp-pass').value.trim();
+      const phone = document.getElementById('ob-phone').value.trim();
+      const newPass = document.getElementById('ob-new-pass').value;
+      const confirmPass = document.getElementById('ob-confirm-pass').value;
+      const account = (role === 'student' ? state.students : state.teachers).find(item => item.email.toLowerCase() === email);
+      if (!account) { errBox.textContent = `No ${role} account found with email "${email}". Ask the administrator to create it first.`; errBox.classList.remove('hidden'); return; }
+      if (newPass !== confirmPass) { errBox.textContent = 'New Password and Confirm Password do not match.'; errBox.classList.remove('hidden'); return; }
+      if (role === 'teacher') {
+        const sems = [...document.querySelectorAll('.ob-tch-sem:checked')].map(el => el.value);
+        const subs = [...document.querySelectorAll('.ob-tch-sub:checked')].map(el => el.value);
+        if (!sems.length || !subs.length) { errBox.textContent = 'Teachers must select at least one Teaching Semester and one Subject.'; errBox.classList.remove('hidden'); return; }
+      }
+      try {
+        await apiPost('/api/auth/activate', { identifier: email, temporaryPassword: tempPass, newPassword: newPass, confirmPassword: confirmPass, role: role.toUpperCase(), acceptedPolicy: true });
+        if (role === 'student') {
+          const semester = semesterNumber(document.getElementById('ob-student-sem').value);
+          const payload = { name: account.name || account.username || email.split('@')[0], email, phoneNumber: phone, username: account.username, semester, age };
+          if (account.studentId) await apiPut(`/api/students/${account.studentId}`, payload);
+          else await apiPost('/api/students', payload);
+        } else {
+          const teacher = state.users.find(user => user.id === account.userId);
+          if (teacher) await apiPut(`/api/users/${teacher.id}`, { username: teacher.username, email: teacher.email, role: 'TEACHER', employeeId: teacher.employeeId, fullName: teacher.fullName || teacher.username, phoneNumber: phone, age, activationRequired: false });
+          const sems = [...document.querySelectorAll('.ob-tch-sem:checked')].map(el => el.value);
+          const subs = [...document.querySelectorAll('.ob-tch-sub:checked')].map(el => el.value);
+          for (const sem of sems) {
+            const semesterSubjects = [...document.querySelectorAll('.ob-tch-sub:checked')].filter(input => input.dataset.semester === sem).map(input => input.value);
+            let index = 0;
+            for (const subject of semesterSubjects) {
+              const existing = state.courses.find(course => semesterLabel(course.semester) === sem && course.name === subject);
+              if (existing) {
+                await apiPut(`/api/courses/${existing.id}`, { code: existing.code, name: existing.name, description: existing.description, duration: existing.duration || 15, semester: existing.semester || sem, section: existing.section, teacherId: teacher?.id || null });
+              } else {
+                index++;
+                await apiPost('/api/courses', { code: `BCA-S${semesterNumber(sem)}-${String(index).padStart(2, '0')}`, name: subject, description: 'TU BCA 2074 curriculum course', duration: 15, semester: sem, teacherId: teacher?.id || null });
+              }
+            }
+          }
+        }
+        await refreshBackendState();
+        document.getElementById('onboarding-form').reset(); updateOnboardingSubjects(); renderAll();
+        showToast('Account activated and profile saved!', 'success'); switchView(role === 'student' ? 'students' : 'teachers');
+      } catch (error) { errBox.textContent = error.message; errBox.classList.remove('hidden'); }
+    }
+
+    // ---------- STUDENTS & TEACHERS TABLES ----------
+    function renderStudentsTable() {
+      const q = (document.getElementById('student-search').value || '').toLowerCase();
+      const sem = document.getElementById('student-sem-filter').value;
+      const st = document.getElementById('student-status-filter').value;
+ 
+      const filtered = state.students.filter(s =>
+        (!q || s.email.toLowerCase().includes(q) || (s.phone || '').includes(q)) &&
+        (!sem || s.semester === sem) &&
+        (!st || s.status === st)
+      );
+ 
+      const tbody = document.getElementById('students-tbody');
+      if (!filtered.length) {
+        tbody.innerHTML = `<tr><td colspan="6" class="py-10 text-center text-slate-400">No students found.</td></tr>`;
+        return;
+      }
+      tbody.innerHTML = filtered.map(s => `
+        <tr class="hover:bg-slate-50/80 transition">
+          <td class="py-3 px-4 font-semibold text-slate-800">${s.email}</td>
+          <td class="py-3 px-4 text-xs text-slate-600">${s.semester || '<span class="text-slate-400 italic">Not set</span>'}</td>
+          <td class="py-3 px-4 text-xs text-slate-600">${s.phone || '—'}</td>
+          <td class="py-3 px-4 text-xs text-slate-600">${s.age || '—'}</td>
+          <td class="py-3 px-4">${statusBadge(s.status)}</td>
+          <td class="py-3 px-4 text-right space-x-1 whitespace-nowrap">
+            <button data-click="openProfileModal" data-args="'student', '${s.id}'" class="p-1.5 rounded-lg text-slate-400 hover:text-indigo-600 hover:bg-indigo-50" title="View Profile"><i class="fa-solid fa-eye"></i></button>
+            <button data-click="openEditModal" data-args="'student', '${s.id}'" class="p-1.5 rounded-lg text-slate-400 hover:text-amber-600 hover:bg-amber-50" title="Edit"><i class="fa-solid fa-pen"></i></button>
+            <button data-click="openDeleteModal" data-args="'student', '${s.id}', '${s.email}'" class="p-1.5 rounded-lg text-slate-400 hover:text-rose-600 hover:bg-rose-50" title="Delete"><i class="fa-solid fa-trash"></i></button>
+          </td>
+        </tr>
+      `).join('');
+    }
+ 
+    function renderTeachersTable() {
+      const q = (document.getElementById('teacher-search').value || '').toLowerCase();
+      const sem = document.getElementById('teacher-sem-filter').value;
+      const st = document.getElementById('teacher-status-filter').value;
+ 
+      const filtered = state.teachers.filter(t =>
+        (!q || t.email.toLowerCase().includes(q) || (t.phone || '').includes(q) || (t.subjects || []).join(' ').toLowerCase().includes(q)) &&
+        (!sem || (t.teachingSemesters || []).includes(sem)) &&
+        (!st || t.status === st)
+      );
+ 
+      const tbody = document.getElementById('teachers-tbody');
+      if (!filtered.length) {
+        tbody.innerHTML = `<tr><td colspan="5" class="py-10 text-center text-slate-400">No teachers found.</td></tr>`;
+        return;
+      }
+      tbody.innerHTML = filtered.map(t => `
+        <tr class="hover:bg-slate-50/80 transition">
+          <td class="py-3 px-4 font-semibold text-slate-800">${t.email}</td>
+          <td class="py-3 px-4">
+            <div class="flex flex-wrap gap-1">
+              ${(t.teachingSemesters || []).length
+                ? t.teachingSemesters.map(s => `<span class="px-2 py-0.5 rounded-md bg-indigo-50 text-indigo-700 text-[11px] font-medium">${s.replace(' Semester', ' Sem')}</span>`).join('')
+                : '<span class="text-xs text-slate-400 italic">Not set</span>'}
+            </div>
+          </td>
+          <td class="py-3 px-4 text-xs text-slate-600 max-w-xs truncate">${(t.subjects || []).join(', ') || '—'}</td>
+          <td class="py-3 px-4">${statusBadge(t.status)}</td>
+          <td class="py-3 px-4 text-right space-x-1 whitespace-nowrap">
+            <button data-click="openProfileModal" data-args="'teacher', '${t.id}'" class="p-1.5 rounded-lg text-slate-400 hover:text-indigo-600 hover:bg-indigo-50" title="View Profile"><i class="fa-solid fa-eye"></i></button>
+            <button data-click="openEditModal" data-args="'teacher', '${t.id}'" class="p-1.5 rounded-lg text-slate-400 hover:text-amber-600 hover:bg-amber-50" title="Edit"><i class="fa-solid fa-pen"></i></button>
+            <button data-click="openDeleteModal" data-args="'teacher', '${t.id}', '${t.email}'" class="p-1.5 rounded-lg text-slate-400 hover:text-rose-600 hover:bg-rose-50" title="Delete"><i class="fa-solid fa-trash"></i></button>
+          </td>
+        </tr>
+      `).join('');
+    }
+ 
+    // ---------- PROFILE VIEW, EDIT & DELETE MODALS ----------
+    function openProfileModal(role, id) {
+      const list = role === 'student' ? state.students : state.teachers;
+      const u = list.find(x => x.id === id);
+      if (!u) return;
+ 
+      const body = document.getElementById('profile-modal-body');
+      let extraHtml = '';
+      if (role === 'student') {
+        extraHtml = `<div><span class="text-xs text-slate-400 block">Semester</span><span class="text-sm font-semibold text-slate-800">${u.semester || 'Not set'}</span></div>`;
+      } else {
+        extraHtml = `
+          <div>
+            <span class="text-xs text-slate-400 block mb-1">Teaching Semesters</span>
+            <div class="flex flex-wrap gap-1">${(u.teachingSemesters || []).map(s => `<span class="px-2 py-0.5 rounded-md bg-indigo-50 text-indigo-700 text-xs font-medium">${s}</span>`).join('') || '—'}</div>
+          </div>
+          <div>
+            <span class="text-xs text-slate-400 block mb-1">Assigned Subjects (TU BCA 2074)</span>
+            <div class="flex flex-wrap gap-1">${(u.subjects || []).map(s => `<span class="px-2 py-0.5 rounded-md bg-slate-100 text-slate-700 text-xs font-medium">${s}</span>`).join('') || '—'}</div>
+          </div>
+        `;
+      }
+ 
+      body.innerHTML = `
+        <div class="flex items-center justify-between pb-3 border-b border-slate-100">
+          <div>
+            <p class="text-sm font-bold text-slate-900">${u.email}</p>
+            <p class="text-xs text-slate-500 capitalize">${role} • TU BCA 2074</p>
+          </div>
+          ${statusBadge(u.status)}
+        </div>
+        <div class="grid grid-cols-2 gap-3 text-sm">
+          <div><span class="text-xs text-slate-400 block">Phone Number</span><span class="font-semibold text-slate-800">${u.phone || '—'}</span></div>
+          <div><span class="text-xs text-slate-400 block">Age</span><span class="font-semibold text-slate-800">${u.age || '—'}</span></div>
+        </div>
+        ${u.status === 'Pending Activation' ? `<div class="p-3 rounded-xl bg-amber-50 border border-amber-200 text-xs"><strong>Temp Password:</strong> <code class="font-mono">${u.tempPassword}</code></div>` : ''}
+        ${extraHtml}
+      `;
+      const m = document.getElementById('profile-modal');
+      m.classList.remove('hidden');
+      m.classList.add('flex');
+    }
+ 
+    function closeProfileModal() {
+      const m = document.getElementById('profile-modal');
+      m.classList.add('hidden');
+      m.classList.remove('flex');
+    }
+ 
+    function openEditModal(role, id) {
+      const list = role === 'student' ? state.students : state.teachers;
+      const u = list.find(x => x.id === id);
+      if (!u) return;
+      document.getElementById('edit-id').value = id;
+      document.getElementById('edit-role').value = role;
+      document.getElementById('edit-email').value = u.email;
+      document.getElementById('edit-phone').value = u.phone || '';
+      document.getElementById('edit-age').value = u.age || '';
+      document.getElementById('edit-status').value = u.status;
+      document.getElementById('edit-student-sem-wrap').classList.toggle('hidden', role !== 'student');
+      if (role === 'student') document.getElementById('edit-student-sem').value = u.semester || SEMESTERS[0];
+ 
+      const m = document.getElementById('edit-modal');
+      m.classList.remove('hidden');
+      m.classList.add('flex');
+    }
+ 
+    function closeEditModal() {
+      const m = document.getElementById('edit-modal');
+      m.classList.add('hidden');
+      m.classList.remove('flex');
+    }
+ 
+    async function saveEdit(e) {
+      e.preventDefault();
+      const id = document.getElementById('edit-id').value;
+      const role = document.getElementById('edit-role').value;
+      const list = role === 'student' ? state.students : state.teachers;
+      const item = list.find(record => String(record.id) === String(id));
+      if (!item) return;
+      const email = document.getElementById('edit-email').value.trim().toLowerCase();
+      const phone = document.getElementById('edit-phone').value.trim();
+      const status = document.getElementById('edit-status').value;
+      try {
+        if (item.userId) {
+          const user = state.users.find(record => record.id === item.userId);
+          await apiPut(`/api/users/${item.userId}`, { username: user.username, email, role: role === 'student' ? 'STUDENT' : 'TEACHER', employeeId: user.employeeId, fullName: user.fullName, phoneNumber: role === 'teacher' ? phone : user.phoneNumber, age: Number(document.getElementById('edit-age').value) || null, activationRequired: status === 'Pending Activation' });
+        }
+        if (role === 'student' && item.studentId) {
+          await apiPut(`/api/students/${item.studentId}`, { name: item.name || item.username || email.split('@')[0], email, phoneNumber: phone, username: item.username, semester: semesterNumber(document.getElementById('edit-student-sem').value), age: Number(document.getElementById('edit-age').value) || null });
+        }
+        await refreshBackendState(); closeEditModal(); renderAll(); showToast('Account updated in the database!', 'success');
+      } catch (error) { showToast(error.message, 'error'); }
+    }
+
+    function openDeleteModal(role, id, email) {
+      deleteTarget = { role, id };
+      document.getElementById('delete-modal-text').textContent = `Are you sure you want to remove ${email}?`;
+      const m = document.getElementById('delete-modal');
+      m.classList.remove('hidden');
+      m.classList.add('flex');
+    }
+ 
+    function closeDeleteModal() {
+      const m = document.getElementById('delete-modal');
+      m.classList.add('hidden');
+      m.classList.remove('flex');
+    }
+ 
+    async function confirmDelete() {
+      const item = deleteTarget.role === 'student'
+        ? state.students.find(record => String(record.id) === String(deleteTarget.id))
+        : state.teachers.find(record => String(record.id) === String(deleteTarget.id));
+      if (!item) return;
+      try {
+        if (deleteTarget.role === 'student' && item.studentId) await apiDelete(`/api/students/${item.studentId}`);
+        if (item.userId) await apiDelete(`/api/users/${item.userId}`);
+        await refreshBackendState(); closeDeleteModal(); renderAll(); showToast('Account deleted from the database.', 'info');
+      } catch (error) { showToast(error.message, 'error'); }
+    }
+
+    // ---------- REPORTS & CSV EXPORT ----------
+    function getFilteredReports() {
+      const d = document.getElementById('report-date-filter').value;
+      const sem = document.getElementById('report-sem-filter').value;
+      const sub = document.getElementById('report-sub-filter').value;
+      const st = document.getElementById('report-status-filter').value;
+      return state.logs.filter(l => (!d || l.date === d) && (!sem || l.semester === sem) && (!sub || l.subject === sub) && (!st || l.status === st));
+    }
+ 
+    function renderReportsTable() {
+      const rows = getFilteredReports();
+      const tbody = document.getElementById('reports-tbody');
+      if (!rows.length) {
+        tbody.innerHTML = `<tr><td colspan="6" class="py-10 text-center text-slate-400">No attendance logs found.</td></tr>`;
+        return;
+      }
+      tbody.innerHTML = rows.map(l => `
+        <tr class="hover:bg-slate-50/80 transition">
+          <td class="py-3 px-4 text-xs text-slate-500 font-mono">${l.date}</td>
+          <td class="py-3 px-4 font-semibold text-slate-800 text-xs">${l.studentEmail}</td>
+          <td class="py-3 px-4 text-xs text-slate-600">${l.semester}</td>
+          <td class="py-3 px-4 text-xs text-slate-600">${l.subject}</td>
+          <td class="py-3 px-4 text-xs text-slate-500">${l.time}</td>
+          <td class="py-3 px-4 text-right">
+            <select data-change="overrideLogStatus" data-args="${l.id}, this.value" class="px-2 py-1 rounded-lg border border-slate-200 bg-white text-xs font-semibold outline-none focus:border-indigo-500">
+              <option value="Present" ${l.status === 'Present' ? 'selected' : ''}>Present</option>
+              <option value="Late" ${l.status === 'Late' ? 'selected' : ''}>Late</option>
+              <option value="Absent" ${l.status === 'Absent' ? 'selected' : ''}>Absent</option>
+            </select>
+          </td>
+        </tr>
+      `).join('');
+    }
+ 
+    async function overrideLogStatus(id, newStatus) {
+      const log = state.logs.find(item => String(item.id) === String(id));
+      if (!log) return;
+      try {
+        await apiPut(`/api/attendance/${log.id}`, { enrollmentId: log.enrollmentId, attendanceDate: log.date, status: newStatus.toUpperCase() });
+        await refreshBackendState(); renderAll(); showToast('Attendance status updated.', 'info');
+      } catch (error) { showToast(error.message, 'error'); await refreshBackendState(); renderReportsTable(); }
+    }
+
+    function clearReportFilters() {
+      document.getElementById('report-date-filter').value = '';
+      document.getElementById('report-sem-filter').value = '';
+      populateReportSubjects();
+      document.getElementById('report-status-filter').value = '';
+      renderReportsTable();
+    }
+ 
+    function exportReportsCSV() {
+      const rows = getFilteredReports();
+      if (!rows.length) {
+        showToast('No records to export', 'warning');
+        return;
+      }
+      const header = ['Date', 'Student Email', 'Semester', 'Subject', 'Time', 'Status'];
+      const csv = [
+        header.join(','),
+        ...rows.map(r => [r.date, r.studentEmail, `"${r.semester}"`, `"${r.subject}"`, r.time, r.status].join(','))
+      ].join('\n');
+ 
+      const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `tu_bca_2074_attendance_${TODAY}.csv`;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+      showToast('CSV exported successfully!', 'success');
+    }
+ 
+    // ---------- HELPERS ----------
+    function statusBadge(status) {
+      const styles = {
+        Present: 'bg-emerald-50 text-emerald-700 border-emerald-200',
+        Active: 'bg-emerald-50 text-emerald-700 border-emerald-200',
+        Late: 'bg-amber-50 text-amber-700 border-amber-200',
+        'Pending Activation': 'bg-amber-50 text-amber-700 border-amber-200',
+        Absent: 'bg-rose-50 text-rose-700 border-rose-200'
+      };
+      return `<span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-[11px] font-semibold border ${styles[status] || styles.Absent}">${status}</span>`;
+    }
+ 
+    function copyToClipboard(text) {
+      const ta = document.createElement('textarea');
+      ta.value = text;
+      ta.style.position = 'fixed';
+      ta.style.opacity = '0';
+      document.body.appendChild(ta);
+      ta.select();
+      try { document.execCommand('copy'); } catch (e) {}
+      document.body.removeChild(ta);
+    }
+  
+ 
+// ---------- Event handling (replaces inline onclick/onchange attributes) ----------
+function refreshReportFilters() {
+  populateReportSubjects();
+  renderReportsTable();
+}
+ 
+['click', 'change', 'input', 'submit', 'keyup', 'keydown'].forEach((type) => {
+  document.addEventListener(type, (event) => {
+    const el = event.target.closest(`[data-${type}]`);
+    if (!el) return;
+ 
+    const raw = el.dataset.args || '';
+    const args = raw === '' ? [] : raw.split(',').map((part) => {
+      const value = part.trim();
+      if (value === 'event') return event;
+      if (value === 'this.value') return el.value;
+      if (value === 'true' || value === 'false') return value === 'true';
+      return value.replace(/^'(.*)'$/, '$1');
+    });
+ 
+    window[el.dataset[type]](...args);
+  });
+});
+</script>
+</body>
+</html>

@@ -43,6 +43,9 @@ public class Student {
     @Column(name = "semester")
     private Integer semester;
 
+    @Column(name = "age")
+    private Integer age;
+
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "department_id")
     private Department department;

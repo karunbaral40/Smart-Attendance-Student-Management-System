@@ -31,6 +31,9 @@ public class UserResponseDto {
 
     private Boolean activated;
     private String fullName;
+    private String phoneNumber;
+    private Integer age;
+    private String bio;
 
     public UserResponseDto(Integer id, String username, String email, UserRole role) {
         this.id = id;
@@ -41,6 +44,6 @@ public class UserResponseDto {
     }
 
     public UserResponseDto(Integer id, String username, String email, UserRole role, String employeeId, Boolean activated) {
-        this(id, username, email, role, employeeId, activated, null);
+        this(id, username, email, role, employeeId, activated, null, null, null, null);
     }
 }

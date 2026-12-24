@@ -1,0 +1,28 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Mark Attendance · SmartAttend</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/scan.css">
+</head>
+<body>
+  <main class="scan-shell">
+    <div class="brand-mark" aria-hidden="true">⌗</div>
+    <p class="eyebrow">Smart Attendance</p>
+    <h1>Mark your attendance</h1>
+    <p class="intro">Sign in with your student account to verify this class check-in.</p>
+    <p id="scan-message" class="message" role="status" aria-live="polite"></p>
+    <form id="scan-login" class="scan-form">
+      <label>Email or username<input id="scan-identifier" autocomplete="username" required></label>
+      <label>Password<input id="scan-password" type="password" autocomplete="current-password" required></label>
+      <button type="submit">Sign in and check in</button>
+    </form>
+    <p class="fine-print">Only the student account enrolled in this class can use this QR code.</p>
+  </main>
+  <script src="js/scan.js"></script>
+</body>
+</html>

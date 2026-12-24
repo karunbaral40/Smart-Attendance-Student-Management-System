@@ -20,37 +20,37 @@ public class AttendanceController {
     private final AttendanceService attendanceService;
 
     @PostMapping
-    @PreAuthorize("hasAnyRole('ADMIN', 'TEACHER')")
+    @PreAuthorize("hasRole('ADMIN')")
     public ResponseEntity<AttendanceResponseDto> createAttendance(@Valid @RequestBody AttendanceRequestDto dto) {
         return ResponseEntity.status(HttpStatus.CREATED).body(attendanceService.createAttendance(dto));
     }
 
     @GetMapping
-    @PreAuthorize("hasAnyRole('ADMIN', 'TEACHER')")
+    @PreAuthorize("hasRole('ADMIN')")
     public List<AttendanceResponseDto> getAllAttendance() {
         return attendanceService.getAllAttendance();
     }
 
     @GetMapping("/{id}")
-    @PreAuthorize("hasAnyRole('ADMIN', 'TEACHER')")
+    @PreAuthorize("hasRole('ADMIN')")
     public AttendanceResponseDto getAttendanceById(@PathVariable Integer id) {
         return attendanceService.getAttendanceById(id);
     }
 
     @GetMapping("/enrollment/{enrollmentId}")
-    @PreAuthorize("hasAnyRole('ADMIN', 'TEACHER')")
+    @PreAuthorize("hasRole('ADMIN')")
     public List<AttendanceResponseDto> getAttendanceByEnrollment(@PathVariable Integer enrollmentId) {
         return attendanceService.getAttendanceByEnrollment(enrollmentId);
     }
 
     @PutMapping("/{id}")
-    @PreAuthorize("hasAnyRole('ADMIN', 'TEACHER')")
+    @PreAuthorize("hasRole('ADMIN')")
     public AttendanceResponseDto updateAttendance(@PathVariable Integer id, @Valid @RequestBody AttendanceRequestDto dto) {
         return attendanceService.updateAttendance(id, dto);
     }
 
     @DeleteMapping("/{id}")
-    @PreAuthorize("hasAnyRole('ADMIN', 'TEACHER')")
+    @PreAuthorize("hasRole('ADMIN')")
     public ResponseEntity<Void> deleteAttendance(@PathVariable Integer id) {
         attendanceService.deleteAttendance(id);
         return ResponseEntity.noContent().build();

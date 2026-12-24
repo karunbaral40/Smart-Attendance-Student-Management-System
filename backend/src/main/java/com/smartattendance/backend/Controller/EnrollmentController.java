@@ -20,25 +20,25 @@ public class EnrollmentController {
     private final EnrollmentService enrollmentService;
 
     @PostMapping
-    @PreAuthorize("hasAnyRole('ADMIN', 'TEACHER')")
+    @PreAuthorize("hasRole('ADMIN')")
     public ResponseEntity<EnrollmentResponseDto> createEnrollment(@Valid @RequestBody EnrollmentRequestDto dto) {
         return ResponseEntity.status(HttpStatus.CREATED).body(enrollmentService.createEnrollment(dto));
     }
 
     @GetMapping
-    @PreAuthorize("hasAnyRole('ADMIN', 'TEACHER')")
+    @PreAuthorize("hasRole('ADMIN')")
     public List<EnrollmentResponseDto> getAllEnrollments() {
         return enrollmentService.getAllEnrollments();
     }
 
     @GetMapping("/{id}")
-    @PreAuthorize("hasAnyRole('ADMIN', 'TEACHER')")
+    @PreAuthorize("hasRole('ADMIN')")
     public EnrollmentResponseDto getEnrollmentById(@PathVariable Integer id) {
         return enrollmentService.getEnrollmentById(id);
     }
 
     @DeleteMapping("/{id}")
-    @PreAuthorize("hasAnyRole('ADMIN', 'TEACHER')")
+    @PreAuthorize("hasRole('ADMIN')")
     public ResponseEntity<Void> deleteEnrollment(@PathVariable Integer id) {
         enrollmentService.deleteEnrollment(id);
         return ResponseEntity.noContent().build();

@@ -32,6 +32,8 @@ public class StudentResponseDto {
     private String address;
     private String studentCode;
     private LocalDate dateOfBirth;
+    private Integer semester;
+    private Integer age;
 
     private String username;
 }

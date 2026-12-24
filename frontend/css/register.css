@@ -118,3 +118,4 @@
     .register-header { gap: 0.7rem; }
     .register-footer { flex-wrap: wrap; }
 }
+.register-alert.error{border-color:#fecaca;background:#fef2f2;color:#b91c1c}.register-submit:disabled{opacity:.65;cursor:wait}

@@ -1,0 +1,252 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f8fafc">
+  <title>Student Portal · SmartAttend</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/student.css">
+</head>
+<body>
+  <div class="app-shell">
+    <aside class="sidebar" id="sidebar">
+      <a class="brand" href="#dashboard" aria-label="SmartAttend student portal home">
+        <span class="brand-icon" aria-hidden="true">▦</span>
+        <span><strong>SmartAttend</strong><small>TU BCA 2074 · Student</small></span>
+      </a>
+      <p class="nav-caption">STUDENT PORTAL</p>
+      <nav class="side-nav" aria-label="Student portal">
+        <button class="nav-link active" data-view="dashboard"><span class="nav-icon">◫</span>Dashboard</button>
+        <button class="nav-link" data-view="attendance"><span class="nav-icon">▦</span>Attendance history</button>
+        <button class="nav-link" data-view="profile"><span class="nav-icon">♙</span>My profile</button>
+      </nav>
+      <div class="sidebar-bottom">
+        <div class="identity-card">
+          <span class="avatar" id="sidebar-avatar">ST</span>
+          <span class="identity-copy"><strong id="sidebar-name">Student</strong><small id="sidebar-code">Student account</small></span>
+        </div>
+        <button class="signout side-signout" data-action="signout">↪ <span>Sign out</span></button>
+      </div>
+    </aside>
+
+    <div class="main-column">
+      <header class="topbar">
+        <div class="topbar-title">
+          <button class="menu-button" id="menu-button" aria-label="Open navigation" aria-expanded="false">☰</button>
+          <div><span class="university-label">TRIBHUVAN UNIVERSITY</span><strong>TU BCA 2074</strong></div>
+        </div>
+        <div class="topbar-actions">
+          <span class="student-email" id="header-email"></span>
+          <button class="button button-light" data-action="signout">Sign out</button>
+        </div>
+      </header>
+      <main class="content">
+        <div class="notice" id="page-notice" role="status" aria-live="polite" hidden></div>
+
+        <section class="view" id="view-dashboard">
+          <div class="page-heading">
+            <div><p class="eyebrow">YOUR LEARNING SNAPSHOT</p><h1 id="welcome-title">Student dashboard</h1><p class="subheading">Check your attendance progress and keep track of class check-ins.</p></div>
+            <button class="button button-primary" data-action="show-checkin-help"><span aria-hidden="true">▦</span> How to check in</button>
+          </div>
+          <div class="summary-grid" id="summary-grid">
+            <article class="metric-card"><span class="metric-label">Attendance rate</span><span class="metric-icon indigo">◴</span><strong class="metric-value" id="metric-rate">—</strong><span class="metric-foot" id="metric-rate-foot">No classes recorded</span></article>
+            <article class="metric-card"><span class="metric-label">Classes recorded</span><span class="metric-icon blue">▤</span><strong class="metric-value" id="metric-total">0</strong><span class="metric-foot">Across your courses</span></article>
+            <article class="metric-card"><span class="metric-label">Present</span><span class="metric-icon green">✓</span><strong class="metric-value" id="metric-present">0</strong><span class="metric-foot">Attendance confirmed</span></article>
+            <article class="metric-card"><span class="metric-label">Late</span><span class="metric-icon amber">◷</span><strong class="metric-value" id="metric-late">0</strong><span class="metric-foot">Recorded as late</span></article>
+            <article class="metric-card"><span class="metric-label">Absent</span><span class="metric-icon rose">×</span><strong class="metric-value" id="metric-absent">0</strong><span class="metric-foot">Review class history</span></article>
+          </div>
+
+          <div class="dashboard-grid">
+            <section class="panel attendance-panel">
+              <div class="panel-heading"><div><h2>Attendance overview</h2><p>Your recorded class attendance by status.</p></div><span class="pill pill-indigo">ALL TIME</span></div>
+              <div class="attendance-overview">
+                <div class="attendance-ring" id="attendance-ring"><div><strong id="ring-value">—</strong><span>attendance</span></div></div>
+                <div class="legend-list">
+                  <div><span class="legend-dot present-dot"></span><span>Present</span><strong id="legend-present">0</strong></div>
+                  <div><span class="legend-dot late-dot"></span><span>Late</span><strong id="legend-late">0</strong></div>
+                  <div><span class="legend-dot absent-dot"></span><span>Absent</span><strong id="legend-absent">0</strong></div>
+                </div>
+              </div>
+              <div class="attendance-note"><span>ⓘ</span> Attendance rate is calculated from Present records. Late records are listed separately.</div>
+            </section>
+            <section class="panel recent-panel">
+              <div class="panel-heading"><div><h2>Recent classes</h2><p>Your latest attendance records.</p></div><button class="text-button" data-action="open-attendance">View all</button></div>
+              <div class="recent-list" id="recent-list"><div class="empty-state">Loading your attendance history…</div></div>
+            </section>
+          </div>
+
+          <section class="checkin-card">
+            <div class="checkin-icon">▦</div>
+            <div><h2>Checking in to class</h2><p>When your teacher starts attendance, scan the live class QR code with your phone camera. Sign in with your student account if asked. Each class can be recorded once.</p></div>
+            <span class="checkin-badge">STUDENT CHECK-IN</span>
+          </section>
+        </section>
+
+        <section class="view" id="view-attendance" hidden>
+          <div class="page-heading"><div><p class="eyebrow">YOUR CLASS RECORDS</p><h1>Attendance history</h1><p class="subheading">Review the attendance recorded for your classes.</p></div><button class="button button-light" data-action="export-csv">⇩ Export CSV</button></div>
+          <section class="panel filter-panel">
+            <label class="search-box"><span aria-hidden="true">⌕</span><input id="history-search" type="search" placeholder="Search by course name…" autocomplete="off"></label>
+            <select id="history-status" aria-label="Filter by status"><option value="">All statuses</option><option>Present</option><option>Late</option><option>Absent</option></select>
+            <input type="date" id="history-date" aria-label="Filter by date">
+            <button class="button button-light" data-action="reset-filters">Reset filters</button>
+          </section>
+          <section class="panel table-panel">
+            <div class="table-scroll"><table><thead><tr><th>DATE</th><th>COURSE</th><th>STATUS</th></tr></thead><tbody id="history-body"><tr><td colspan="3" class="table-empty">Loading your attendance history…</td></tr></tbody></table></div>
+            <div class="table-footer"><span id="history-count">0 records</span><span>Records are provided by your school.</span></div>
+          </section>
+        </section>
+
+        <section class="view" id="view-profile" hidden>
+          <div class="page-heading"><div><p class="eyebrow">ACCOUNT DETAILS</p><h1>My profile</h1><p class="subheading">Manage your contact information. Your email and semester are managed by the school.</p></div></div>
+          <div class="profile-layout">
+            <section class="panel profile-panel">
+              <div class="panel-heading"><div><h2>Student information</h2><p>Your personal details attached to this account.</p></div></div>
+              <form id="profile-form" class="profile-form">
+                <label>Full name<input id="profile-name" name="name" maxlength="100" required></label>
+                <label>Email address<input id="profile-email" type="email" readonly></label>
+                <div class="form-row"><label>Phone number<input id="profile-phone" type="tel" maxlength="16" required pattern="\+?[0-9]{10,15}" placeholder="98XXXXXXXX"></label><label>Age<input id="profile-age" type="number" min="16" max="100"></label></div>
+                <label>Address<input id="profile-address" maxlength="255" placeholder="Your address"></label>
+                <div class="form-row"><label>Student code<input id="profile-code" readonly></label><label>Semester<input id="profile-semester" readonly></label></div>
+                <div class="form-actions"><span class="form-hint" id="profile-saved-at"></span><button class="button button-primary" id="save-profile" type="submit">Save profile</button></div>
+              </form>
+            </section>
+            <aside class="panel profile-help"><span class="help-icon">✓</span><h2>Keep your details current</h2><p>Your teacher and school staff use the contact information on this profile. Contact your administrator if your email, student code, or semester needs to change.</p><div class="profile-stat"><span>Account role</span><strong>Student</strong></div><div class="profile-stat"><span>Portal access</span><strong class="status-active">Active</strong></div></aside>
+          </div>
+        </section>
+        <footer class="page-footer">SmartAttend · TU BCA 2074 <span>Student portal</span></footer>
+      </main>
+    </div>
+  </div>
+  <div class="sidebar-backdrop" id="sidebar-backdrop" hidden></div>
+  <div class="modal-backdrop" id="checkin-modal" hidden>
+    <section class="help-modal" role="dialog" aria-modal="true" aria-labelledby="checkin-title">
+      <button class="modal-close" data-action="close-checkin-help" aria-label="Close">×</button>
+      <span class="help-icon">▦</span><p class="eyebrow">CLASS ATTENDANCE</p><h2 id="checkin-title">Check in with your class QR</h2>
+      <ol><li>Wait for your teacher to start a live QR attendance session.</li><li>Scan the QR code displayed in class with your phone camera.</li><li>Sign in with your student account if prompted. Your attendance is then recorded for that class.</li></ol>
+      <p class="modal-note">Use the current code shown by your teacher. QR codes refresh during an active session.</p>
+      <button class="button button-primary modal-done" data-action="close-checkin-help">Got it</button>
+    </section>
+  </div>
+  <script>
+    (() => {
+      const API_BASE = ['localhost', '127.0.0.1'].includes(location.hostname) ? 'http://localhost:8080' : 'https://smart-attendance-1d1r.onrender.com';
+      const token = localStorage.getItem('jwt_token');
+      let user = null;
+      try { user = JSON.parse(localStorage.getItem('user_info') || 'null'); } catch {}
+      if (!token || user?.role !== 'STUDENT') { location.replace('login.html'); return; }
+
+      const state = { profile: null, summary: null, history: [] };
+      const $ = (selector) => document.querySelector(selector);
+      const escapeHTML = (value) => String(value ?? '').replace(/[&<>"']/g, char => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[char]);
+      const titleCase = (status) => String(status || '').toLowerCase().replace(/^./, letter => letter.toUpperCase());
+      const showNotice = (message, type = 'info') => { const node = $('#page-notice'); node.textContent = message; node.className = `notice ${type}`; node.hidden = false; };
+      const hideNotice = () => { $('#page-notice').hidden = true; };
+      async function api(path, method = 'GET', body) {
+        const response = await fetch(`${API_BASE}${path}`, { method, headers: { Authorization: `Bearer ${token}`, ...(body ? { 'Content-Type': 'application/json' } : {}) }, ...(body ? { body: JSON.stringify(body) } : {}) });
+        const result = response.headers.get('content-type')?.includes('application/json') ? await response.json().catch(() => ({})) : null;
+        if (response.status === 401) { localStorage.removeItem('jwt_token'); localStorage.removeItem('user_info'); location.replace('login.html'); throw new Error('Your sign-in expired. Please sign in again.'); }
+        if (!response.ok) throw new Error(result?.message || `Request failed (${response.status}).`);
+        return result;
+      }
+      function formatDate(value) { if (!value) return '—'; const date = new Date(`${value}T00:00:00`); return Number.isNaN(date.valueOf()) ? value : new Intl.DateTimeFormat(undefined, { year: 'numeric', month: 'short', day: 'numeric' }).format(date); }
+      function statusClass(status) { return `status-${String(status || '').toLowerCase()}`; }
+      function updateIdentity() {
+        const profile = state.profile;
+        const name = profile.name || profile.email || 'Student';
+        $('#welcome-title').textContent = `Welcome back, ${name.split(' ')[0]}`;
+        $('#header-email').textContent = profile.email || '';
+        $('#sidebar-name').textContent = name;
+        $('#sidebar-code').textContent = profile.studentCode || 'Student account';
+        $('#sidebar-avatar').textContent = name.split(/\s+/).map(part => part[0]).join('').slice(0, 2).toUpperCase();
+        $('#profile-name').value = profile.name || '';
+        $('#profile-email').value = profile.email || '';
+        $('#profile-phone').value = profile.phoneNumber || '';
+        $('#profile-age').value = profile.age ?? '';
+        $('#profile-address').value = profile.address || '';
+        $('#profile-code').value = profile.studentCode || 'Not assigned';
+        $('#profile-semester').value = profile.semester ? `${profile.semester}${profile.semester === 1 ? 'st' : profile.semester === 2 ? 'nd' : profile.semester === 3 ? 'rd' : 'th'} Semester` : 'Not assigned';
+      }
+      function renderSummary() {
+        const summary = state.summary || {};
+        const rate = Number(summary.percentage || 0);
+        const present = Number(summary.present || 0), late = Number(summary.late || 0), absent = Number(summary.absent || 0);
+        $('#metric-rate').textContent = `${Math.round(rate)}%`;
+        $('#metric-rate-foot').textContent = summary.totalClasses ? `From ${summary.totalClasses} recorded classes` : 'No classes recorded';
+        $('#metric-total').textContent = summary.totalClasses || 0;
+        $('#metric-present').textContent = present;
+        $('#metric-late').textContent = late;
+        $('#metric-absent').textContent = absent;
+        $('#ring-value').textContent = `${Math.round(rate)}%`;
+        $('#attendance-ring').style.setProperty('--rate', `${Math.max(0, Math.min(rate, 100))}%`);
+        $('#legend-present').textContent = present;
+        $('#legend-late').textContent = late;
+        $('#legend-absent').textContent = absent;
+      }
+      function getFilteredHistory() {
+        const query = $('#history-search').value.trim().toLowerCase();
+        const status = $('#history-status').value;
+        const date = $('#history-date').value;
+        return state.history.filter(item => (!query || String(item.courseName || '').toLowerCase().includes(query)) && (!status || titleCase(item.status) === status) && (!date || item.attendanceDate === date));
+      }
+      function renderHistory() {
+        const rows = getFilteredHistory();
+        $('#history-count').textContent = `${rows.length} ${rows.length === 1 ? 'record' : 'records'}`;
+        $('#history-body').innerHTML = rows.length ? rows.map(item => `<tr><td>${escapeHTML(formatDate(item.attendanceDate))}</td><td><strong>${escapeHTML(item.courseName || 'Course')}</strong></td><td><span class="status-badge ${statusClass(item.status)}">${escapeHTML(titleCase(item.status))}</span></td></tr>`).join('') : '<tr><td colspan="3" class="table-empty">No attendance records match these filters.</td></tr>';
+        $('#recent-list').innerHTML = state.history.slice(0, 5).map(item => `<article class="recent-item"><span class="course-avatar">${escapeHTML((item.courseName || 'C').slice(0, 1).toUpperCase())}</span><span class="recent-copy"><strong>${escapeHTML(item.courseName || 'Course')}</strong><small>${escapeHTML(formatDate(item.attendanceDate))}</small></span><span class="status-badge ${statusClass(item.status)}">${escapeHTML(titleCase(item.status))}</span></article>`).join('') || '<div class="empty-state">No attendance has been recorded yet.</div>';
+      }
+      function openView(name) {
+        document.querySelectorAll('.view').forEach(view => { view.hidden = view.id !== `view-${name}`; });
+        document.querySelectorAll('.nav-link').forEach(link => link.classList.toggle('active', link.dataset.view === name));
+        $('#sidebar').classList.remove('open'); $('#sidebar-backdrop').hidden = true; $('#menu-button').setAttribute('aria-expanded', 'false');
+      }
+      async function loadPortal() {
+        hideNotice();
+        try {
+          const [profile, attendance] = await Promise.all([api('/api/students/me'), api('/api/attendance/me')]);
+          state.profile = profile;
+          state.summary = attendance?.summary || {};
+          state.history = (attendance?.history || []).slice().sort((a, b) => String(b.attendanceDate).localeCompare(String(a.attendanceDate)));
+          updateIdentity(); renderSummary(); renderHistory();
+        } catch (error) {
+          showNotice(error.message || 'Could not load your student portal.', 'error');
+          $('#recent-list').innerHTML = '<div class="empty-state">Attendance data is unavailable right now.</div>';
+        }
+      }
+      async function saveProfile(event) {
+        event.preventDefault(); hideNotice();
+        const button = $('#save-profile'); button.disabled = true; button.textContent = 'Saving…';
+        try {
+          state.profile = await api('/api/students/me', 'PUT', { name: $('#profile-name').value.trim(), phoneNumber: $('#profile-phone').value.trim(), address: $('#profile-address').value.trim(), age: Number($('#profile-age').value) || null });
+          updateIdentity(); showNotice('Your profile has been saved.', 'success');
+        } catch (error) { showNotice(error.message || 'Could not save your profile.', 'error'); }
+        finally { button.disabled = false; button.textContent = 'Save profile'; }
+      }
+      function exportCSV() {
+        const rows = getFilteredHistory();
+        const values = [['Date', 'Course', 'Status'], ...rows.map(item => [item.attendanceDate || '', item.courseName || '', titleCase(item.status)])];
+        const csv = values.map(row => row.map(value => `"${String(value).replace(/"/g, '""')}"`).join(',')).join('\n');
+        const link = document.createElement('a'); link.href = URL.createObjectURL(new Blob([csv], { type: 'text/csv;charset=utf-8' })); link.download = `smartattend_student_attendance_${new Date().toISOString().slice(0, 10)}.csv`; link.click(); URL.revokeObjectURL(link.href);
+      }
+      document.querySelectorAll('.nav-link').forEach(link => link.addEventListener('click', () => openView(link.dataset.view)));
+      document.querySelectorAll('[data-action]').forEach(button => button.addEventListener('click', () => {
+        const action = button.dataset.action;
+        if (action === 'signout') { localStorage.removeItem('jwt_token'); localStorage.removeItem('user_info'); location.replace('login.html'); }
+        if (action === 'open-attendance') openView('attendance');
+        if (action === 'show-checkin-help') $('#checkin-modal').hidden = false;
+        if (action === 'close-checkin-help') $('#checkin-modal').hidden = true;
+        if (action === 'export-csv') exportCSV();
+        if (action === 'reset-filters') { $('#history-search').value = ''; $('#history-status').value = ''; $('#history-date').value = ''; renderHistory(); }
+      }));
+      $('#profile-form').addEventListener('submit', saveProfile);
+      ['history-search', 'history-status', 'history-date'].forEach(id => $(`#${id}`).addEventListener(id === 'history-search' ? 'input' : 'change', renderHistory));
+      $('#menu-button').addEventListener('click', () => { const open = !$('#sidebar').classList.contains('open'); $('#sidebar').classList.toggle('open', open); $('#sidebar-backdrop').hidden = !open; $('#menu-button').setAttribute('aria-expanded', String(open)); });
+      $('#sidebar-backdrop').addEventListener('click', () => openView('dashboard'));
+      $('#checkin-modal').addEventListener('click', event => { if (event.target === $('#checkin-modal')) $('#checkin-modal').hidden = true; });
+      loadPortal();
+    })();
+  </script>
+</body>
+</html>
