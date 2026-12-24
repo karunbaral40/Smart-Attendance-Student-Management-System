@@ -21,10 +21,27 @@ class Router {
     static renderSidebar() {
         const user = Auth.getUser();
         const role = user ? user.role : '';
+        if (role === 'ADMIN') document.body.classList.add('admin-shell');
         const sidebar = document.getElementById('sidebar-menu');
         if (!sidebar) return;
 
         let menuHtml = '';
+
+        if (role === 'ADMIN') {
+            sidebar.innerHTML = `
+                <div class="nav-section-label">OVERVIEW</div>
+                <a href="dashboard.html" class="menu-item" data-page="dashboard.html"><i data-lucide="layout-dashboard"></i>Dashboard</a>
+                <a href="attendance.html" class="menu-item" data-page="attendance.html"><i data-lucide="qr-code"></i>QR Attendance</a>
+                <div class="nav-section-label">TU BCA MANAGEMENT</div>
+                <a href="students.html" class="menu-item" data-page="students.html"><i data-lucide="graduation-cap"></i>Students (BCA)</a>
+                <a href="users.html" class="menu-item" data-page="users.html"><i data-lucide="presentation"></i>Teachers (BCA)</a>
+                <div class="nav-section-label">ACCOUNT PORTAL</div>
+                <a href="register.html" class="menu-item" data-page="register.html"><i data-lucide="user-round-plus"></i>Create Account</a>
+                <div class="nav-section-label">ANALYTICS</div>
+                <a href="reports.html" class="menu-item" data-page="reports.html"><i data-lucide="file-chart-column"></i>Attendance Reports</a>`;
+            if (window.lucide) lucide.createIcons();
+            return;
+        }
 
         // Common menu
         menuHtml += `

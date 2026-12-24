@@ -9,12 +9,16 @@ import com.smartattendance.backend.Entity.User;
 import com.smartattendance.backend.Exception.DuplicateResourceException;
 import com.smartattendance.backend.Repositery.UserRepository;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Component;
 
 @Component
 public class StudentMapper {
     @Autowired
     private UserRepository userRepository;
+
+    @Autowired
+    private PasswordEncoder passwordEncoder;
 
     public Student toEntity(StudentRequestDto dto) {
         Student student = new Student();
@@ -33,7 +37,7 @@ public class StudentMapper {
             }
             User user = new User();
             user.setUsername(dto.getUsername());
-            user.setPassword(dto.getTempPassword());
+            user.setPassword(passwordEncoder.encode(dto.getTempPassword()));
             user.setRole(com.smartattendance.backend.Entity.UserRole.STUDENT);
             user.setActivated(false);
             user.setEmail(dto.getEmail());

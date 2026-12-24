@@ -4,6 +4,8 @@ class Dashboard {
     static enrollmentsByStudent = new Map();
     static selectedStudent = null;
     static teachers = [];
+    static studentInvites = [];
+    static selectedStudentInvite = null;
     static selectedTeacher = null;
     static attendanceRecords = [];
     static directoryMode = 'students';
@@ -13,16 +15,34 @@ class Dashboard {
         if (user?.role === 'STUDENT') { window.location.replace('profile.html'); return; }
         if (!['ADMIN', 'TEACHER'].includes(user?.role)) { Auth.logout(); return; }
         if (user.role === 'ADMIN') {
-            await this.initAdminDirectory(user);
-            return;
+            document.body.classList.add('admin-dashboard');
+            document.title = 'Admin Dashboard · Smart Attendance';
+            document.querySelector('.sidebar-header strong').textContent = 'SmartAttend';
+            document.querySelector('.sidebar-header small').textContent = 'TU BCA SYLLABUS 2074';
+            document.querySelector('.brand-mark').innerHTML = '<i data-lucide="scan-qr-code"></i>';
+            document.querySelector('.sidebar-label').textContent = 'ADMINISTRATION';
+            document.querySelector('.sidebar-foot').innerHTML = '<span class="user-avatar">AD</span><span><strong>Admin Portal</strong><small>8 Semesters · TU BCA</small></span>';
+            document.getElementById('welcome-title').textContent = 'BCA Admin Dashboard';
+            document.getElementById('welcome-copy').textContent = 'Live overview of students, teachers, pending activations, and QR attendance for TU BCA 2074.';
+            document.getElementById('today-label').textContent = 'TRIBHUVAN UNIVERSITY — BCA CURRICULUM 2074';
+            document.getElementById('primary-action').href = 'attendance.html';
+            document.querySelector('#primary-action span').textContent = 'Start QR Session';
+            document.getElementById('header-user-name').textContent = user.username || 'Admin Portal';
+            document.getElementById('header-user-role').textContent = 'Admin';
+            document.getElementById('user-avatar').textContent = 'AD';
+            const nav = document.getElementById('sidebar-menu');
+            nav.innerHTML = '<div class="nav-section-label">OVERVIEW</div><a class="menu-item active" href="dashboard.html" data-page="dashboard.html"><i data-lucide="layout-dashboard"></i>Dashboard</a><a class="menu-item" href="attendance.html" data-page="attendance.html"><i data-lucide="qr-code"></i>QR Attendance</a><div class="nav-section-label">TU BCA MANAGEMENT</div><a class="menu-item" href="students.html" data-page="students.html"><i data-lucide="graduation-cap"></i>Students (BCA)</a><a class="menu-item" href="users.html" data-page="users.html"><i data-lucide="presentation"></i>Teachers (BCA)</a><div class="nav-section-label">ACCOUNT PORTAL</div><a class="menu-item" href="register.html" data-page="register.html"><i data-lucide="user-round-plus"></i>Create Account</a><div class="nav-section-label">ANALYTICS</div><a class="menu-item" href="reports.html" data-page="reports.html"><i data-lucide="file-chart-column"></i>Attendance Reports</a>';
+            if (window.lucide) lucide.createIcons();
         }
         const name = user.username || 'there';
-        document.getElementById('welcome-title').textContent = `Welcome back, ${name}`;
-        document.getElementById('today-label').textContent = new Intl.DateTimeFormat(undefined, { weekday: 'long', month: 'long', day: 'numeric' }).format(new Date()).toUpperCase();
-        document.getElementById('welcome-copy').textContent = user.role === 'ADMIN' ? 'Here’s a clear view of your institution today.' : 'Your teaching workspace, attendance and classes at a glance.';
-        document.getElementById('primary-action').href = user.role === 'ADMIN' ? 'students.html' : 'attendance.html';
-        document.querySelector('#primary-action span').textContent = user.role === 'ADMIN' ? 'Manage students' : 'Take attendance';
-        document.getElementById('user-avatar').textContent = name.slice(0, 1).toUpperCase();
+        if (user.role !== 'ADMIN') {
+            document.getElementById('welcome-title').textContent = `Welcome back, ${name}`;
+            document.getElementById('today-label').textContent = new Intl.DateTimeFormat(undefined, { weekday: 'long', month: 'long', day: 'numeric' }).format(new Date()).toUpperCase();
+            document.getElementById('welcome-copy').textContent = 'Your teaching workspace, attendance and classes at a glance.';
+            document.getElementById('primary-action').href = 'attendance.html';
+            document.querySelector('#primary-action span').textContent = 'Take attendance';
+            document.getElementById('user-avatar').textContent = name.slice(0, 1).toUpperCase();
+        }
         this.renderQuickLinks(user.role);
         await this.load();
     }
@@ -69,6 +89,7 @@ class Dashboard {
         }
         this.students = values.students;
         this.teachers = (values.users || []).filter(item => item.role === 'TEACHER');
+        this.studentInvites = (values.users || []).filter(item => item.role === 'STUDENT');
         this.attendanceRecords = values.attendance || [];
         (values.courses || []).forEach(course => this.coursesById.set(course.id, course));
         (values.enrollments || []).forEach(enrollment => {
@@ -83,22 +104,25 @@ class Dashboard {
         this.bindDirectoryControls();
         nav.querySelectorAll('[data-directory-mode]').forEach(button => button.addEventListener('click', () => this.switchDirectory(button.dataset.directoryMode)));
         if (this.students.length) this.selectStudent(this.students[0].id);
+        else if (this.studentInvites.length) this.selectStudentInvite(this.studentInvites[0].id);
         if (window.lucide) lucide.createIcons();
     }
 
     static renderDirectory(filter = '') {
         if (this.directoryMode === 'teachers') return this.renderTeachers(filter);
         const term = filter.trim().toLocaleLowerCase();
+        const linkedEmails = new Set(this.students.map(student => String(student.email || '').toLowerCase()));
         const filtered = this.students.filter(student => `${student.name} ${student.email} ${student.phoneNumber}`.toLocaleLowerCase().includes(term));
+        const invites = this.studentInvites.filter(account => !linkedEmails.has(String(account.email || '').toLowerCase()) && `${account.email} ${account.username}`.toLocaleLowerCase().includes(term));
         const list = document.getElementById('directory-students');
         list.innerHTML = filtered.map(student => {
             const enrollment = this.enrollmentsByStudent.get(student.id)?.[0];
             const course = enrollment ? this.coursesById.get(enrollment.courseId) : null;
             const subtitle = course ? `${course.code} ${course.name}` : (student.email || 'No linked course');
             return `<button type="button" class="directory-student${this.selectedStudent?.id === student.id ? ' selected' : ''}" data-student-id="${student.id}"><span><strong>${UI.escapeHtml(student.name)}</strong><small>${UI.escapeHtml(subtitle)}</small></span><span class="directory-row-actions"><span class="directory-row-delete" role="button" tabindex="0" aria-label="Delete ${UI.escapeHtml(student.name)}" data-delete-student="${student.id}"><i data-lucide="trash-2"></i></span><i data-lucide="chevron-right"></i></span></button>`;
-        }).join('');
-        document.getElementById('directory-empty').hidden = filtered.length > 0;
-        document.getElementById('directory-count').textContent = `${this.students.length} registered ${this.students.length === 1 ? 'student' : 'students'} · Select to view profile`;
+        }).join('') + invites.map(account => `<button type="button" class="directory-student pending-invite${this.selectedStudentInvite?.id === account.id ? ' selected' : ''}" data-student-invite-id="${account.id}"><span><strong>${UI.escapeHtml(account.fullName || account.email)}</strong><small>${UI.escapeHtml(account.email)} · Pending account</small></span><span class="directory-row-actions"><span class="directory-row-delete" role="button" tabindex="0" aria-label="Delete invitation for ${UI.escapeHtml(account.email)}" data-delete-student-invite="${account.id}"><i data-lucide="trash-2"></i></span><i data-lucide="chevron-right"></i></span></button>`).join('');
+        document.getElementById('directory-empty').hidden = filtered.length + invites.length > 0;
+        document.getElementById('directory-count').textContent = `${this.students.length} registered ${this.students.length === 1 ? 'student' : 'students'} · ${invites.length} pending ${invites.length === 1 ? 'invite' : 'invites'}`;
         if (window.lucide) lucide.createIcons();
     }
 
@@ -116,6 +140,7 @@ class Dashboard {
         add.setAttribute('aria-label', `Add ${teacherMode ? 'teacher' : 'student'}`);
         this.selectedTeacher = null;
         this.selectedStudent = null;
+        this.selectedStudentInvite = null;
         this.renderDirectory(document.getElementById('directory-search').value);
         if (teacherMode && this.teachers.length) this.selectTeacher(this.teachers[0].id);
         if (!teacherMode && this.students.length) this.selectStudent(this.students[0].id);
@@ -169,6 +194,7 @@ class Dashboard {
         const student = this.students.find(item => item.id === Number(id));
         if (!student) return;
         this.selectedStudent = student;
+        this.selectedStudentInvite = null;
         this.renderDirectory(document.getElementById('directory-search').value);
         const panel = document.getElementById('selected-profile');
         panel.classList.add('student-profile-panel');
@@ -202,6 +228,12 @@ class Dashboard {
                 if (student) this.deleteStudent(student);
                 return;
             }
+            const deleteStudentInvite = event.target.closest('[data-delete-student-invite]');
+            if (deleteStudentInvite) {
+                event.stopPropagation();
+                this.deleteStudentInvite(deleteStudentInvite.dataset.deleteStudentInvite);
+                return;
+            }
             const deleteTeacherButton = event.target.closest('[data-delete-teacher]');
             if (deleteTeacherButton) {
                 event.stopPropagation();
@@ -211,6 +243,8 @@ class Dashboard {
             }
             const button = event.target.closest('[data-student-id]');
             if (button) this.selectStudent(button.dataset.studentId);
+            const inviteButton = event.target.closest('[data-student-invite-id]');
+            if (inviteButton) this.selectStudentInvite(inviteButton.dataset.studentInviteId);
             const teacherButton = event.target.closest('[data-teacher-id]');
             if (teacherButton) this.selectTeacher(teacherButton.dataset.teacherId);
         });
@@ -224,16 +258,20 @@ class Dashboard {
             UI.clearError('directory-modal-error');
             const id = document.getElementById('directory-student-id').value;
             const isNew = !id;
-            const payload = { name: document.getElementById('directory-name').value.trim(), username: document.getElementById('directory-username').value.trim(), email: document.getElementById('directory-email').value.trim(), phoneNumber: document.getElementById('directory-phone').value.trim(), address: document.getElementById('directory-address').value.trim(), dateOfBirth: document.getElementById('directory-dob').value || null, tempPassword: document.getElementById('directory-temp-password').value || null, activationRequired: isNew && !!document.getElementById('directory-temp-password').value };
+            const email = document.getElementById('directory-email').value.trim();
+            const payload = isNew
+                ? { username: this.usernameFromEmail(email), email, password: document.getElementById('directory-temp-password').value, role: 'STUDENT', activationRequired: true }
+                : { name: document.getElementById('directory-name').value.trim(), username: document.getElementById('directory-username').value.trim(), email, phoneNumber: document.getElementById('directory-phone').value.trim(), address: document.getElementById('directory-address').value.trim(), dateOfBirth: document.getElementById('directory-dob').value || null };
             UI.showLoading('directory-student-save');
             try {
-                const saved = id ? await Api.put(`/api/students/${id}`, payload) : await Api.post('/api/students', payload);
-                UI.showToast(id ? 'Student profile updated.' : 'Student added.');
+                const saved = id ? await Api.put(`/api/students/${id}`, payload) : await Api.post('/api/users', payload);
+                UI.showToast(id ? 'Student profile updated.' : 'Student invitation created.');
                 close();
-                const response = await Api.get('/api/students');
-                this.students = response;
+                if (id) this.students = await Api.get('/api/students');
+                else this.studentInvites = (await Api.get('/api/users')).filter(account => account.role === 'STUDENT');
                 this.renderDirectory(document.getElementById('directory-search').value);
-                await this.selectStudent(saved.id);
+                if (id) await this.selectStudent(saved.id);
+                else await this.selectStudentInvite(saved.id);
             } catch (error) { UI.showError(error.message, 'directory-modal-error'); }
             finally { UI.hideLoading('directory-student-save'); }
         });
@@ -260,7 +298,52 @@ class Dashboard {
         document.getElementById('directory-teacher-close').addEventListener('click', closeTeacher);
         document.getElementById('directory-teacher-cancel').addEventListener('click', closeTeacher);
         document.getElementById('directory-teacher-form').addEventListener('submit', event => this.saveTeacher(event, closeTeacher));
+        document.getElementById('directory-generate-password').addEventListener('click', () => {
+            document.getElementById('directory-temp-password').value = this.generateTemporaryPassword();
+        });
+        document.getElementById('teacher-generate-password').addEventListener('click', () => {
+            document.getElementById('teacher-temp-password').value = this.generateTemporaryPassword();
+        });
         [modal, historyModal, teacherModal].forEach(layer => layer.addEventListener('click', event => { if (event.target === layer) layer.classList.remove('show'); }));
+    }
+
+    static usernameFromEmail(email) {
+        const localPart = String(email).split('@')[0].toLowerCase().replace(/[^a-z0-9._-]/g, '').slice(0, 42);
+        const suffix = Math.random().toString(36).slice(2, 7);
+        return `${localPart || 'user'}-${suffix}`.slice(0, 50);
+    }
+
+    static async selectStudentInvite(id) {
+        const account = this.studentInvites.find(item => item.id === Number(id));
+        if (!account) return;
+        this.selectedStudentInvite = account;
+        this.selectedStudent = null;
+        this.renderDirectory(document.getElementById('directory-search').value);
+        const panel = document.getElementById('selected-profile');
+        panel.classList.remove('student-profile-panel');
+        panel.innerHTML = `<div class="profile-title"><h2>Pending Student Account</h2></div><div class="profile-identity"><div class="profile-avatar"><i data-lucide="mail-check"></i></div><div><h3>${UI.escapeHtml(account.fullName || account.email)}</h3><p>${UI.escapeHtml(account.email)}</p><p>Username: <strong>${UI.escapeHtml(account.username)}</strong></p><p>Activation: <strong>${account.activated ? 'Activated' : 'Pending'}</strong></p></div></div><div class="profile-actions"><button class="btn btn-danger-outline" type="button" id="delete-student-invite-profile">Delete Invitation</button></div>`;
+        document.getElementById('delete-student-invite-profile').addEventListener('click', () => this.deleteStudentInvite(account.id));
+        if (window.lucide) lucide.createIcons();
+    }
+
+    static async deleteStudentInvite(id) {
+        const account = this.studentInvites.find(item => item.id === Number(id));
+        if (!account || !window.confirm(`Delete the student account for ${account.email}?`)) return;
+        try {
+            await Api.delete(`/api/users/${account.id}`);
+            this.studentInvites = this.studentInvites.filter(item => item.id !== account.id);
+            this.selectedStudentInvite = null;
+            this.renderDirectory(document.getElementById('directory-search').value);
+            this.showEmptyProfile('Invitation deleted', 'The pending student account has been removed.');
+            UI.showToast('Student invitation deleted.');
+        } catch (error) { UI.showToast(`Could not delete invitation: ${error.message}`, 'error'); }
+    }
+
+    static generateTemporaryPassword() {
+        const alphabet = 'ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz23456789!@#$%';
+        const values = new Uint32Array(14);
+        crypto.getRandomValues(values);
+        return Array.from(values, value => alphabet[value % alphabet.length]).join('');
     }
 
     static async deleteStudent(student) {
@@ -281,23 +364,35 @@ class Dashboard {
         form.reset();
         document.getElementById('directory-teacher-id')?.remove();
         const idField = document.createElement('input'); idField.type = 'hidden'; idField.id = 'directory-teacher-id'; idField.value = teacher?.id || ''; form.append(idField);
-        document.getElementById('directory-teacher-modal-title').textContent = teacher ? 'Edit teacher' : 'Add teacher';
+        document.getElementById('directory-teacher-modal-title').textContent = teacher ? 'Edit Teacher Profile' : 'Add Teacher (Quick Invite)';
         document.getElementById('teacher-full-name').value = teacher?.fullName || '';
         document.getElementById('teacher-username').value = teacher?.username || '';
         document.getElementById('teacher-email').value = teacher?.email || '';
         document.getElementById('teacher-employee-id').value = teacher?.employeeId || '';
+        document.getElementById('teacher-profile-edit-fields').hidden = !teacher;
+        document.getElementById('teacher-full-name').required = !!teacher;
+        document.getElementById('teacher-username').required = !!teacher;
+        document.getElementById('teacher-username').value = teacher?.username || '';
+        document.getElementById('teacher-email').readOnly = !!teacher;
         const password = document.getElementById('teacher-temp-password');
         password.required = !teacher;
         password.value = '';
         password.closest('.form-group').hidden = !!teacher;
+        if (!teacher) password.value = this.generateTemporaryPassword();
+        document.getElementById('directory-teacher-save').innerHTML = teacher
+            ? '<i data-lucide="save"></i> Save Changes'
+            : '<i data-lucide="user-plus"></i> Create Pending Account';
         document.getElementById('directory-teacher-modal').classList.add('show');
+        if (window.lucide) lucide.createIcons();
     }
 
     static async saveTeacher(event, closeModal) {
         event.preventDefault();
         const id = document.getElementById('directory-teacher-id').value;
-        const payload = { fullName: document.getElementById('teacher-full-name').value.trim(), username: document.getElementById('teacher-username').value.trim(), email: document.getElementById('teacher-email').value.trim(), employeeId: document.getElementById('teacher-employee-id').value.trim(), role: 'TEACHER' };
-        if (!id) { payload.password = document.getElementById('teacher-temp-password').value; payload.activationRequired = true; }
+        const email = document.getElementById('teacher-email').value.trim();
+        const payload = id
+            ? { fullName: document.getElementById('teacher-full-name').value.trim(), username: document.getElementById('teacher-username').value.trim(), email, employeeId: document.getElementById('teacher-employee-id').value.trim(), role: 'TEACHER' }
+            : { username: this.usernameFromEmail(email), email, password: document.getElementById('teacher-temp-password').value, role: 'TEACHER', activationRequired: true };
         UI.clearError('directory-teacher-error');
         try {
             const saved = id ? await Api.put(`/api/users/${id}`, payload) : await Api.post('/api/users', payload);
@@ -326,19 +421,29 @@ class Dashboard {
         const form = document.getElementById('directory-student-form');
         form.reset();
         document.getElementById('directory-student-id').value = student?.id || '';
-        document.getElementById('directory-modal-title').textContent = student ? 'Edit student profile' : 'Add student';
+        document.getElementById('directory-modal-title').textContent = student ? 'Edit Student Profile' : 'Add Student (Quick Invite)';
         document.getElementById('directory-name').value = student?.name || '';
         document.getElementById('directory-username').value = student?.username || '';
         document.getElementById('directory-email').value = student?.email || '';
         document.getElementById('directory-phone').value = student?.phoneNumber || '';
         document.getElementById('directory-address').value = student?.address || '';
         document.getElementById('directory-dob').value = student?.dateOfBirth || '';
+        document.getElementById('student-profile-edit-fields').hidden = !student;
+        document.getElementById('directory-name').required = !!student;
+        document.getElementById('directory-phone').required = !!student;
+        document.getElementById('directory-email').readOnly = !!student;
         document.getElementById('directory-temp-password').value = student?.tempPassword || '';
         const isNew = !student?.id;
         document.getElementById('directory-temp-password').disabled = !isNew;
         document.getElementById('directory-temp-password').required = isNew;
+        document.getElementById('directory-temp-password').closest('.form-group').hidden = !isNew;
+        document.getElementById('directory-student-save').innerHTML = isNew
+            ? '<i data-lucide="user-plus"></i> Create Pending Account'
+            : '<i data-lucide="save"></i> Save Changes';
         UI.clearError('directory-modal-error');
         document.getElementById('directory-student-modal').classList.add('show');
+        if (isNew) document.getElementById('directory-temp-password').value = this.generateTemporaryPassword();
+        if (window.lucide) lucide.createIcons();
     }
 
     static async showAttendanceHistory(student) {
@@ -380,16 +485,32 @@ class Dashboard {
             if (result.status === 'fulfilled' && Array.isArray(result.value)) data[key] = result.value;
             else { failed.push(key); data[key] = null; }
         });
+        (data.courses || []).forEach(course => this.coursesById.set(course.id, course));
+        this.enrollmentsByStudent.clear();
+        (data.enrollments || []).forEach(enrollment => {
+            const list = this.enrollmentsByStudent.get(enrollment.studentId) || [];
+            list.push(enrollment);
+            this.enrollmentsByStudent.set(enrollment.studentId, list);
+        });
         const cards = role === 'ADMIN'
-            ? [['Students', 'students', 'users', 'blue'], ['Departments', 'departments', 'building-2', 'green'], ['Courses', 'courses', 'book-open', 'purple'], ['User accounts', 'users', 'shield-check', 'orange']]
+            ? [['Total Students', 'students', 'users', 'blue'], ['Total Teachers', 'teachers', 'presentation', 'green'], ['Active QR Sessions', 'sessions', 'scan-qr-code', 'orange'], ["Today's Attendance", 'attendanceRate', 'chart-no-axes-combined', 'green']]
             : [['Your courses', 'courses', 'book-open', 'blue'], ['Students', 'students', 'users', 'green'], ['Enrollments', 'enrollments', 'user-round-check', 'purple'], ['Attendance records', 'attendance', 'clipboard-check', 'orange']];
-        document.getElementById('dashboard-stats').innerHTML = cards.map(([label, key, icon, color]) => this.statCard(label, data[key]?.length, icon, color)).join('');
+        if (role === 'ADMIN') {
+            data.teachers = data.users?.filter(item => item.role === 'TEACHER');
+            data.sessions = [];
+            const today = new Date().toISOString().slice(0, 10);
+            const todayRows = (data.attendance || []).filter(row => String(row.attendanceDate || row.date || '').startsWith(today));
+            data.attendanceRate = todayRows.length ? `${Math.round(todayRows.filter(row => row.status === 'PRESENT' || row.status === 'LATE').length / todayRows.length * 100)}%` : '—';
+        }
+        document.getElementById('dashboard-stats').innerHTML = cards.map(([label, key, icon, color]) => this.statCard(label, key === 'attendanceRate' ? data[key] : data[key]?.length, icon, color)).join('');
         document.getElementById('loading-indicator').hidden = true;
         document.getElementById('dashboard-stats').hidden = false;
         document.getElementById('error-container').hidden = false;
         if (failed.length) UI.showError(`Some live data could not be loaded (${failed.join(', ')}). Counts are shown as unavailable until access or connection is restored.`);
         this.renderAttendance(data.attendance);
+        this.renderSemesters(data.enrollments);
         await this.loadLowAttendance();
+        if (role === 'ADMIN') this.renderRecentAttendance(data.attendance || [], data.students || []);
         if (window.lucide) lucide.createIcons();
     }
 
@@ -403,7 +524,43 @@ class Dashboard {
         if (!Array.isArray(rows) || rows.length === 0) { canvas.hidden = true; empty.hidden = false; return; }
         const count = status => rows.filter(row => String(row.status).toUpperCase() === status).length;
         if (!window.Chart) { empty.hidden = false; empty.textContent = 'Chart library could not be loaded.'; canvas.hidden = true; return; }
+        if (Auth.getUser()?.role === 'ADMIN') {
+            const days = [...new Set(rows.map(row => row.attendanceDate || row.date).filter(Boolean))].sort().slice(-7);
+            const sets = [['PRESENT', '#10b981'], ['LATE', '#f59e0b'], ['ABSENT', '#f43f5e']].map(([status, color]) => ({ label: status[0] + status.slice(1).toLowerCase(), data: days.map(day => rows.filter(row => (row.attendanceDate || row.date) === day && String(row.status).toUpperCase() === status).length), backgroundColor: color, borderRadius: 4, borderSkipped: false }));
+            new Chart(canvas, { type: 'bar', data: { labels: days.map((day, i) => i === days.length - 1 ? 'Today' : `Day ${i + 1}`), datasets: sets }, options: { responsive: true, maintainAspectRatio: false, scales: { x: { stacked: true, grid: { display: false } }, y: { stacked: true, beginAtZero: true, ticks: { precision: 0 }, grid: { color: '#e8edf3' } } }, plugins: { legend: { position: 'bottom', labels: { usePointStyle: true, boxWidth: 7, padding: 14 } } } } });
+            return;
+        }
         new Chart(canvas, { type: 'doughnut', data: { labels: ['Present', 'Absent', 'Late'], datasets: [{ data: [count('PRESENT'), count('ABSENT'), count('LATE')], backgroundColor: ['#1b9b79', '#e66b70', '#e5a43b'], borderWidth: 0, hoverOffset: 5 }] }, options: { responsive: true, maintainAspectRatio: false, cutout: '72%', plugins: { legend: { display: false }, tooltip: { padding: 12 } } } });
+    }
+
+    static renderSemesters(enrollments) {
+        const canvas = document.getElementById('semesterChart');
+        if (!canvas) return;
+        const empty = document.getElementById('semester-chart-empty');
+        const counts = Array(8).fill(0);
+        (enrollments || []).forEach(row => {
+            const course = this.coursesById.get(row.courseId);
+            const raw = Number(String(course?.semester || row.semester || '').match(/\d+/)?.[0] || 0);
+            if (raw >= 1 && raw <= 8) counts[raw - 1] += 1;
+        });
+        if (!window.Chart) { canvas.hidden = true; empty.hidden = false; return; }
+        new Chart(canvas, { type: 'bar', data: { labels: ['1st', '2nd', '3rd', '4th', '5th', '6th', '7th', '8th'], datasets: [{ data: counts, backgroundColor: '#5046e5', borderRadius: 5, maxBarThickness: 36 }] }, options: { responsive: true, maintainAspectRatio: false, scales: { x: { grid: { display: false } }, y: { beginAtZero: true, ticks: { precision: 0 }, grid: { color: '#e8edf3' } } }, plugins: { legend: { display: false } } } });
+    }
+
+    static renderRecentAttendance(rows, students) {
+        const body = document.getElementById('low-attendance-tbody');
+        const latest = [...rows].sort((a, b) => String(b.attendanceDate || b.date || '').localeCompare(String(a.attendanceDate || a.date || ''))).slice(0, 5);
+        if (!latest.length) return;
+        const studentsById = new Map(students.map(student => [student.id, student]));
+        const enrollments = [...this.enrollmentsByStudent.values()].flat();
+        body.innerHTML = latest.map(row => {
+            const enrollment = enrollments.find(item => item.id === row.enrollmentId);
+            const student = studentsById.get(row.studentId || enrollment?.studentId);
+            const course = this.coursesById.get(row.courseId || enrollment?.courseId);
+            const status = String(row.status || 'Recorded').toLowerCase();
+            return `<tr><td><strong>${UI.escapeHtml(student?.name || student?.email || `Student ${row.studentId || ''}`)}</strong><small class="cell-subtitle">${UI.escapeHtml(student?.email || '')}</small></td><td>${UI.escapeHtml(course?.name || 'Course attendance')}</td><td><span class="attendance-pill ${UI.escapeHtml(status)}">${UI.escapeHtml(status[0].toUpperCase() + status.slice(1))}</span></td></tr>`;
+        }).join('');
+        document.getElementById('low-attendance-empty').hidden = true;
     }
 
     static async loadLowAttendance() {

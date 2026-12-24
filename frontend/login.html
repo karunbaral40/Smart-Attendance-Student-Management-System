@@ -21,12 +21,12 @@
     <div class="auth-page">
         <!-- Minimal Header -->
         <header class="portal-header">
-            <div class="portal-eyebrow">
-                <span class="eyebrow-dot" aria-hidden="true"></span>
-                <span>SECURE INSTITUTIONAL ACCESS</span>
-            </div>
-            <h1 class="portal-title">Smart Attendance &amp; Student Management System</h1>
-            <p class="portal-subtitle">Institutional Portal Sign In &bull; Academic Session 2026&ndash;2027</p>
+            <a class="portal-brand" href="register.html" aria-label="EduPulse Smart Attendance registration">
+                <span class="portal-brand-icon" aria-hidden="true"><i data-lucide="book-open"></i></span>
+                <span><strong>EduPulse</strong><small>Smart Attendance</small></span>
+            </a>
+            <div class="portal-status"><span class="portal-status-dot" aria-hidden="true"></span> QR Attendance Ready</div>
+            <a class="portal-help" href="mailto:support@institution.edu">Help</a>
         </header>
 
         <!-- Main Card -->
@@ -83,26 +83,26 @@
             <!-- RIGHT PANEL -->
             <section class="form-panel" aria-label="Authentication form">
                 <div class="form-header">
-                    <h2 class="form-title" id="formHeading">Sign In</h2>
-                    <p class="form-description" id="formDescription">
-                        Select your role and enter your institutional credentials.
+                        <h2 class="form-title" id="formHeading">Welcome back</h2>
+                        <p class="form-description" id="formDescription">
+                        Sign in to access your Smart Attendance portal.
                     </p>
                 </div>
 
                 <!-- Role Selector Tabs -->
                 <div class="role-selector-wrap">
                     <div class="role-tabs" role="tablist" aria-label="Select institutional role" id="roleTabs">
-                        <button type="button" class="role-tab active" role="tab" data-role="ADMIN" aria-selected="true" tabindex="0">
-                            <i data-lucide="shield-check" aria-hidden="true"></i>
-                            <span>Admin</span>
+                        <button type="button" class="role-tab active" role="tab" data-role="STUDENT" aria-selected="true" tabindex="0">
+                            <i data-lucide="graduation-cap" aria-hidden="true"></i>
+                            <span>Student</span>
                         </button>
                         <button type="button" class="role-tab" role="tab" data-role="TEACHER" aria-selected="false" tabindex="-1">
                             <i data-lucide="book-open-check" aria-hidden="true"></i>
                             <span>Teacher</span>
                         </button>
-                        <button type="button" class="role-tab" role="tab" data-role="STUDENT" aria-selected="false" tabindex="-1">
-                            <i data-lucide="graduation-cap" aria-hidden="true"></i>
-                            <span>Student</span>
+                        <button type="button" class="role-tab" role="tab" data-role="ADMIN" aria-selected="false" tabindex="-1">
+                            <i data-lucide="shield-check" aria-hidden="true"></i>
+                            <span>Admin</span>
                         </button>
                     </div>
                 </div>
@@ -111,7 +111,7 @@
                 <div id="error-container" class="auth-alert-slot" aria-live="polite" style="display: none;"></div>
 
                 <!-- VIEW 1: First-Time Account Activation Form -->
-                <form id="activationForm" class="auth-form view-panel" novalidate hidden>
+                <form id="activationForm" class="auth-form view-panel" method="post" novalidate hidden>
                     <div class="form-group">
                         <label for="activateIdentifier" class="form-label">Institutional Email or Employee ID</label>
                         <div class="input-wrapper">
@@ -195,12 +195,12 @@
                 </form>
 
                 <!-- VIEW 2: Returning User Sign In Form -->
-                <form id="loginForm" class="auth-form view-panel active" novalidate>
+                <form id="loginForm" class="auth-form view-panel active" method="post" novalidate>
                     <div class="form-group">
-                        <label for="usernameOrEmail" class="form-label">Institutional Email or Employee ID</label>
+                        <label for="usernameOrEmail" class="form-label" id="usernameLabel">Student ID or Email</label>
                         <div class="input-wrapper">
                             <span class="input-leading-icon" aria-hidden="true"><i data-lucide="mail"></i></span>
-                            <input type="text" id="usernameOrEmail" name="usernameOrEmail" class="form-control with-leading" placeholder="name@institution.edu or ID" autocomplete="username" required>
+                            <input type="text" id="usernameOrEmail" name="usernameOrEmail" class="form-control with-leading" placeholder="e.g. STU-2026-0412 or name@edu.org" autocomplete="username" required>
                         </div>
                     </div>
 

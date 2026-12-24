@@ -1,0 +1,143 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Create Account · Smart Attendance &amp; Student Management System</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="css/style.css">
+    <link rel="stylesheet" href="css/login.css">
+    <link rel="stylesheet" href="css/register.css">
+    <script src="https://unpkg.com/lucide@latest" defer></script>
+</head>
+<body class="auth-body register-body">
+    <div class="register-page">
+        <header class="register-header">
+            <a class="portal-brand" href="register.html" aria-label="EduPulse registration">
+                <span class="portal-brand-icon" aria-hidden="true"><i data-lucide="book-open"></i></span>
+                <span><strong>EduPulse</strong><small>Smart Attendance</small></span>
+            </a>
+            <div class="portal-status"><span class="portal-status-dot" aria-hidden="true"></span> QR Attendance Ready</div>
+            <a class="portal-help" href="mailto:support@institution.edu">Help</a>
+        </header>
+
+        <main class="register-card">
+            <div class="register-heading">
+                <span class="register-eyebrow">STUDENT &amp; TEACHER PORTAL</span>
+                <h1>Create your account</h1>
+                <p>Enter your details to get started with EduPulse.</p>
+            </div>
+
+            <div class="role-selector-wrap">
+                <div class="role-tabs" role="tablist" aria-label="Choose account type">
+                    <button type="button" class="role-tab active" role="tab" data-role="STUDENT" aria-selected="true" tabindex="0">
+                        <i data-lucide="graduation-cap" aria-hidden="true"></i><span>Student</span>
+                    </button>
+                    <button type="button" class="role-tab" role="tab" data-role="TEACHER" aria-selected="false" tabindex="-1">
+                        <i data-lucide="book-open-check" aria-hidden="true"></i><span>Teacher</span>
+                    </button>
+                </div>
+            </div>
+
+            <div class="register-alert" id="registerAlert" role="status" aria-live="polite" hidden></div>
+
+            <form id="registerForm" class="register-form" novalidate>
+                <div class="register-fields">
+                    <div class="form-group">
+                        <label for="fullName" class="form-label">Full name</label>
+                        <div class="input-wrapper">
+                            <span class="input-leading-icon" aria-hidden="true"><i data-lucide="user-round"></i></span>
+                            <input type="text" id="fullName" name="fullName" class="form-control with-leading" placeholder="Enter your full name" autocomplete="name" required>
+                        </div>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="email" class="form-label">Email address</label>
+                        <div class="input-wrapper">
+                            <span class="input-leading-icon" aria-hidden="true"><i data-lucide="mail"></i></span>
+                            <input type="email" id="email" name="email" class="form-control with-leading" placeholder="name@institution.edu" autocomplete="email" required>
+                        </div>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="phone" class="form-label">Phone number</label>
+                        <div class="input-wrapper">
+                            <span class="input-leading-icon" aria-hidden="true"><i data-lucide="phone"></i></span>
+                            <input type="tel" id="phone" name="phone" class="form-control with-leading" placeholder="Enter your phone number" autocomplete="tel" required>
+                        </div>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="age" class="form-label">Age</label>
+                        <div class="input-wrapper">
+                            <span class="input-leading-icon" aria-hidden="true"><i data-lucide="calendar-days"></i></span>
+                            <input type="number" id="age" name="age" class="form-control with-leading" placeholder="Enter your age" min="1" max="100" inputmode="numeric" required>
+                        </div>
+                    </div>
+
+                    <div class="form-group role-specific-field" id="semesterGroup">
+                        <label for="semester" class="form-label" id="semesterLabel">Semester</label>
+                        <div class="input-wrapper">
+                            <span class="input-leading-icon" aria-hidden="true"><i data-lucide="calendar-range"></i></span>
+                            <select id="semester" name="semester" class="form-control with-leading" required>
+                                <option value="" selected disabled>Select semester</option>
+                                <option value="1">Semester 1</option>
+                                <option value="2">Semester 2</option>
+                                <option value="3">Semester 3</option>
+                                <option value="4">Semester 4</option>
+                                <option value="5">Semester 5</option>
+                                <option value="6">Semester 6</option>
+                                <option value="7">Semester 7</option>
+                                <option value="8">Semester 8</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <div class="form-group role-specific-field" id="subjectGroup" hidden>
+                        <label for="subject" class="form-label">Subject</label>
+                        <div class="input-wrapper">
+                            <span class="input-leading-icon" aria-hidden="true"><i data-lucide="library"></i></span>
+                            <input type="text" id="subject" name="subject" class="form-control with-leading" placeholder="Enter the subject you teach" disabled>
+                        </div>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="temporaryPassword" class="form-label">Temporary password</label>
+                        <div class="input-wrapper">
+                            <span class="input-leading-icon" aria-hidden="true"><i data-lucide="key-round"></i></span>
+                            <input type="password" id="temporaryPassword" name="temporaryPassword" class="form-control with-leading with-trailing" placeholder="Enter temporary password" autocomplete="current-password" required>
+                            <button type="button" class="toggle-password" data-target="temporaryPassword" aria-label="Show temporary password" aria-pressed="false"><i data-lucide="eye"></i></button>
+                        </div>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="newPassword" class="form-label">New password</label>
+                        <div class="input-wrapper">
+                            <span class="input-leading-icon" aria-hidden="true"><i data-lucide="lock-keyhole"></i></span>
+                            <input type="password" id="newPassword" name="newPassword" class="form-control with-leading with-trailing" placeholder="Create a new password" autocomplete="new-password" required>
+                            <button type="button" class="toggle-password" data-target="newPassword" aria-label="Show new password" aria-pressed="false"><i data-lucide="eye"></i></button>
+                        </div>
+                    </div>
+
+                    <div class="form-group register-confirm-group">
+                        <label for="confirmPassword" class="form-label">Confirm password</label>
+                        <div class="input-wrapper">
+                            <span class="input-leading-icon" aria-hidden="true"><i data-lucide="shield-check"></i></span>
+                            <input type="password" id="confirmPassword" name="confirmPassword" class="form-control with-leading with-trailing" placeholder="Enter your password again" autocomplete="new-password" required>
+                            <button type="button" class="toggle-password" data-target="confirmPassword" aria-label="Show confirm password" aria-pressed="false"><i data-lucide="eye"></i></button>
+                        </div>
+                    </div>
+                </div>
+
+                <button type="submit" class="btn-auth-primary register-submit"><span>Create account</span><span class="btn-arrow" aria-hidden="true">&rarr;</span></button>
+            </form>
+
+            <p class="register-login-link">Already have an account? <a href="login.html">Sign in</a></p>
+            <footer class="register-footer"><i data-lucide="headphones" aria-hidden="true"></i><span>Need help? IT Desk (Ext: 104) &bull; <a href="mailto:support@institution.edu">support@institution.edu</a></span></footer>
+        </main>
+    </div>
+    <script src="js/register.js"></script>
+</body>
+</html>

@@ -3,7 +3,7 @@
 
     const STATE = {
         mode: 'login', // 'activate' | 'login'
-        role: 'ADMIN',  // 'ADMIN' | 'TEACHER' | 'STUDENT'
+        role: 'STUDENT',  // 'ADMIN' | 'TEACHER' | 'STUDENT'
         isSubmitting: false
     };
 
@@ -14,8 +14,8 @@
             stepText: 'Step 1 of 2: Security & Password Setup'
         },
         login: {
-            heading: 'Sign In',
-            description: 'Enter your institutional credentials to access your dashboard.',
+            heading: 'Welcome back',
+            description: 'Sign in to access your Smart Attendance portal.',
             stepText: 'Returning User Access • Verified Portal'
         }
     };
@@ -94,6 +94,7 @@
             loginForm: document.getElementById('loginForm'),
             formHeading: document.getElementById('formHeading'),
             formDescription: document.getElementById('formDescription'),
+            usernameLabel: document.getElementById('usernameLabel'),
             setupStepPill: document.getElementById('setupStepPill'),
             roleTabs: Array.from(document.querySelectorAll('.role-tab')),
             switchToLoginBtn: document.getElementById('switchToLoginBtn'),
@@ -139,6 +140,9 @@
         function selectRole(role, focusTab = false) {
             if (!ROLE_LABELS[role]) return;
             STATE.role = role;
+            if (elements.usernameLabel) {
+                elements.usernameLabel.textContent = role === 'STUDENT' ? 'Student ID or Email' : role === 'TEACHER' ? 'Teacher ID or Email' : 'Admin Email or ID';
+            }
 
             elements.roleTabs.forEach((tab) => {
                 const isSelected = tab.dataset.role === role;
