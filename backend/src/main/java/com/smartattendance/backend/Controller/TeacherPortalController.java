@@ -16,12 +16,25 @@ import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
+import java.util.HashSet;
 
 @RestController
 @RequestMapping("/api/teacher-portal/me")
 @RequiredArgsConstructor
 @PreAuthorize("hasRole('TEACHER')")
 public class TeacherPortalController {
+    private static final Map<String, List<String>> TU_BCA_2074 = Map.ofEntries(
+            Map.entry("1st Semester", List.of("Computer Fundamentals & Applications", "Society and Technology", "English I", "Mathematics I", "Digital Logic")),
+            Map.entry("2nd Semester", List.of("C Programming", "Financial Accounting", "English II", "Mathematics II", "Microprocessor and Computer Architecture")),
+            Map.entry("3rd Semester", List.of("Data Structures and Algorithms", "Probability and Statistics", "System Analysis and Design", "OOP in Java", "Web Technology")),
+            Map.entry("4th Semester", List.of("Operating System", "Numerical Methods", "Software Engineering", "Scripting Language", "Database Management System", "Project I")),
+            Map.entry("5th Semester", List.of("MIS and E-Business", "DotNet Technology", "Computer Networking", "Introduction to Management", "Computer Graphics and Animation")),
+            Map.entry("6th Semester", List.of("Mobile Programming", "Distributed System", "Applied Economics", "Advanced Java Programming", "Network Programming", "Project II")),
+            Map.entry("7th Semester", List.of("Cyber Law and Professional Ethics", "Cloud Computing", "Internship", "Elective I (Image Processing / Database Admin / etc.)", "Elective II (Network Admin / E-Governance / etc.)")),
+            Map.entry("8th Semester", List.of("Operations Research", "Project III", "Elective III (GIS / Multimedia / etc.)", "Elective IV (IT in Banking / etc.)"))
+    );
+
     private final UserRepository users;
     private final CourseRepo courses;
     private final EnrollmentRepo enrollments;
@@ -74,6 +87,48 @@ public class TeacherPortalController {
         return userMapper.toDto(users.save(teacher));
     }
 
+    @PutMapping("/assignments")
+    @Transactional
+    public List<CourseResponseDto> saveInitialAssignments(
+            @Valid @RequestBody TeacherAssignmentsRequest request,
+            Authentication authentication) {
+        User teacher = currentTeacher(authentication);
+        Set<String> uniqueSelections = new HashSet<>();
+        List<Course> savedCourses = new java.util.ArrayList<>();
+
+        for (TeacherAssignmentsRequest.Selection selection : request.courses()) {
+            String semester = selection.semester().trim();
+            String courseName = selection.courseName().trim();
+            if (!TU_BCA_2074.getOrDefault(semester, List.of()).contains(courseName))
+                throw new org.springframework.security.access.AccessDeniedException("Course selection is not in the TU BCA 2074 curriculum");
+            if (!uniqueSelections.add(semester + "|" + courseName)) continue;
+
+            Course course = courses.findAll().stream()
+                    .filter(item -> item.getName().equalsIgnoreCase(courseName)
+                            && semesterLabel(item.getSemester()).equals(semester))
+                    .findFirst().orElse(null);
+            if (course != null && course.getTeacher() != null && !course.getTeacher().getId().equals(teacher.getId()))
+                throw new AccessDeniedException("This course is already assigned to another teacher");
+
+            if (course == null) {
+                int semesterNumber = Integer.parseInt(semester.replaceAll("[^0-9]", ""));
+                String code;
+                int index = 1;
+                do { code = "BCA-S" + semesterNumber + "-" + String.format("%02d", index++); }
+                while (courses.existsByCode(code));
+                course = new Course();
+                course.setCode(code);
+                course.setName(courseName);
+                course.setDescription("TU BCA 2074 curriculum course");
+                course.setDuration(15);
+                course.setSemester(semester);
+            }
+            course.setTeacher(teacher);
+            savedCourses.add(courses.save(course));
+        }
+        return savedCourses.stream().map(courseMapper::toDto).toList();
+    }
+
     @PostMapping("/attendance")
     @Transactional
     public AttendanceResponseDto createAttendance(@Valid @RequestBody AttendanceRequestDto request, Authentication authentication) {
@@ -103,5 +158,14 @@ public class TeacherPortalController {
         if (enrollment.getCourse().getTeacher() == null || !enrollment.getCourse().getTeacher().getId().equals(teacherId))
             throw new AccessDeniedException("This class is not assigned to you");
         return enrollment;
+    }
+
+    private String semesterLabel(String value) {
+        if (value == null || value.isBlank()) return "";
+        if (value.contains("Semester")) return value;
+        int number;
+        try { number = Integer.parseInt(value.replaceAll("[^0-9]", "")); }
+        catch (NumberFormatException exception) { return value; }
+        return number + (number == 1 ? "st" : number == 2 ? "nd" : number == 3 ? "rd" : "th") + " Semester";
     }
 }
