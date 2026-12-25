@@ -63,9 +63,15 @@ public class QrAttendanceController {
         Enrollment enrollment = enrollments.findByStudentId(student.getId()).stream()
                 .filter(item -> item.getCourse().getId().equals(session.getCourse().getId())).findFirst()
                 .orElseThrow(() -> new org.springframework.security.access.AccessDeniedException("You are not enrolled in this course"));
-        if (attendance.existsByEnrollmentAndAttendanceDate(enrollment, session.getSessionDate()))
+        Attendance record = attendance.findByEnrollmentAndAttendanceDate(enrollment, session.getSessionDate()).orElse(null);
+        if (record == null) {
+            record = Attendance.builder().enrollment(enrollment).attendanceDate(session.getSessionDate()).build();
+        } else if (record.getStatus() != AttendanceStatus.ABSENT) {
             throw new InvalidOperationException("Attendance has already been recorded for this class today");
-        Attendance record = Attendance.builder().enrollment(enrollment).session(session).attendanceDate(session.getSessionDate()).status(AttendanceStatus.PRESENT).build();
+        }
+        // An Absent record can become Present if the teacher starts another session the same day
+        record.setSession(session);
+        record.setStatus(AttendanceStatus.PRESENT);
         attendance.save(record);
         return Map.of("success", true, "message", "Attendance marked present", "course", session.getCourse().getName(), "date", session.getSessionDate());
     }
@@ -76,7 +82,10 @@ public class QrAttendanceController {
     public AttendanceSessionResponse end(@PathVariable Integer id, Authentication auth) {
         AttendanceSession session = sessions.findById(id).orElseThrow(() -> new InvalidOperationException("Session not found"));
         if (!isAdmin(auth) && !session.getCreatedBy().getUsername().equals(auth.getName())) throw new org.springframework.security.access.AccessDeniedException("Not your attendance session");
-        session.setActive(false);
+        if (session.isActive()) {
+            markAbsentStudents(session);
+            session.setActive(false);
+        }
         return response(session, null);
     }
 
@@ -102,6 +111,14 @@ public class QrAttendanceController {
         List<Enrollment> roster = enrollments.findByCourseId(session.getCourse().getId());
         long present = roster.stream().filter(e -> attendance.existsByEnrollmentAndAttendanceDate(e, session.getSessionDate())).count();
         return Map.of("sessionId", id, "present", present, "roster", roster.size(), "active", session.isActive() && !session.isExpired());
+    }
+
+    private void markAbsentStudents(AttendanceSession session) {
+        for (Enrollment enrollment : enrollments.findByCourseId(session.getCourse().getId())) {
+            if (attendance.existsByEnrollmentAndAttendanceDate(enrollment, session.getSessionDate())) continue;
+            attendance.save(Attendance.builder().enrollment(enrollment).session(session)
+                    .attendanceDate(session.getSessionDate()).status(AttendanceStatus.ABSENT).build());
+        }
     }
 
     private AttendanceSessionResponse response(AttendanceSession s, String token) {
