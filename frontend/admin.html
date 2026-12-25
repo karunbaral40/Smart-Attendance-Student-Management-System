@@ -116,6 +116,9 @@ tailwind.config = {
             <p class="text-[11px] text-slate-500 truncate">8 Semesters • 126 Credits</p>
           </div>
         </div>
+        <button type="button" data-click="signOutAdmin" class="mt-2 w-full flex items-center justify-center gap-2 py-2.5 rounded-xl text-sm font-semibold text-rose-600 bg-rose-50 hover:bg-rose-100 border border-rose-100 transition">
+          <i class="fa-solid fa-right-from-bracket"></i> Log out
+        </button>
       </div>
     </aside>
  
@@ -836,7 +839,7 @@ tailwind.config = {
     const TODAY = new Date().toISOString().split('T')[0];
  
     const DEFAULT_STATE = { students: [], teachers: [], logs: [], courses: [], enrollments: [], users: [], studentProfiles: [] };
-
+ 
     let state = JSON.parse(JSON.stringify(DEFAULT_STATE));
     let trendChart = null;
     let semesterChart = null;
@@ -859,7 +862,7 @@ tailwind.config = {
     const API_BASE_URL = ['localhost', '127.0.0.1'].includes(window.location.hostname)
       ? 'http://localhost:8080'
       : 'https://smart-attendance-1d1r.onrender.com';
-
+ 
     async function apiRequest(path, method = 'GET', body = undefined) {
       const response = await fetch(`${API_BASE_URL}${path}`, {
         method,
@@ -888,7 +891,7 @@ tailwind.config = {
       return `${number}${suffix} Semester`;
     };
     const semesterNumber = value => Number.parseInt(String(value || '').match(/\d+/)?.[0] || '', 10) || null;
-
+ 
     async function refreshBackendState() {
       const [users, profiles, courses, enrollments, attendance] = await Promise.all([
         apiGet('/api/users'), apiGet('/api/students'), apiGet('/api/courses'), apiGet('/api/enrollments'), apiGet('/api/attendance')
@@ -923,9 +926,9 @@ tailwind.config = {
           status: status === 'present' ? 'Present' : status === 'late' ? 'Late' : 'Absent' };
       }).sort((a, b) => String(b.date).localeCompare(String(a.date)));
     }
-
+ 
     function saveState() { /* API mutations persist changes in the database. */ }
-
+ 
     window.onload = async function () {
       let adminSession = null;
       try { adminSession = JSON.parse(localStorage.getItem('user_info') || 'null'); } catch (e) {}
@@ -935,7 +938,7 @@ tailwind.config = {
         initDropdowns(); initOnboardingTeacherSems(); initCharts(); switchView('dashboard'); renderAll();
       } catch (error) { showToast(error.message || 'Could not load admin data from the backend.', 'error'); }
     };
-
+ 
     function initDropdowns() {
       const semOpts = SEMESTERS.map(s => `<option value="${s}">${s}</option>`).join('');
       document.getElementById('qr-sem-select').innerHTML = semOpts;
@@ -1131,7 +1134,7 @@ tailwind.config = {
       scanUrl.searchParams.set('token', qrSession.token);
       new QRCode(box, { text: scanUrl.toString(), width: 196, height: 196, colorDark: '#0f172a', colorLight: '#ffffff', correctLevel: QRCode.CorrectLevel.H });
     }
-
+ 
     async function startQRSession() {
       if (qrSession.timerId) clearInterval(qrSession.timerId);
       qrSession.semester = document.getElementById('qr-sem-select').value;
@@ -1170,7 +1173,7 @@ tailwind.config = {
       }, 1000);
       showToast(`Live QR started for ${qrSession.semester} — ${qrSession.subject}`, 'success');
     }
-
+ 
     function updateCountdownUI() {
       document.getElementById('qr-countdown-label').textContent = `${qrSession.remainingSec}s`;
       const pct = (qrSession.remainingSec / qrSession.intervalSec) * 100;
@@ -1196,7 +1199,7 @@ tailwind.config = {
         renderQRCode(session.token); qrSession.remainingSec = qrSession.intervalSec; updateCountdownUI();
       } catch (error) { showToast(error.message, 'error'); }
     }
-
+ 
     async function endQRSession() {
       if (qrSession.timerId) clearInterval(qrSession.timerId);
       try { if (qrSession.id) await apiPut(`/api/attendance/sessions/${qrSession.id}/end`, {}); }
@@ -1211,7 +1214,7 @@ tailwind.config = {
       document.getElementById('btn-simulate-scan').disabled = true;
       renderKPIs(); showToast('QR session ended', 'success');
     }
-
+ 
     function copyQRToken() {
       const scanUrl = new URL('scan.html', window.location.href);
       scanUrl.searchParams.set('token', qrSession.token);
@@ -1241,7 +1244,7 @@ tailwind.config = {
         showToast(`${email} marked ${status}${fromQR ? ' via QR' : ''}`, status === 'Present' ? 'success' : 'warning');
       } catch (error) { showToast(error.message, 'error'); }
     }
-
+ 
     function renderLiveRoster() {
       const tbody = document.getElementById('live-roster-tbody');
       const emails = Object.keys(qrSession.rosterMap);
@@ -1314,7 +1317,7 @@ tailwind.config = {
         showToast(`${role === 'student' ? 'Student' : 'Teacher'} pending account created!`, 'success');
       } catch (error) { showToast(error.message, 'error'); }
     }
-
+ 
     function copyCredentialSummary() {
       copyToClipboard(lastCredentialSummary);
       showToast('Credentials copied to clipboard!', 'info');
@@ -1333,7 +1336,7 @@ tailwind.config = {
       ];
       box.innerHTML = `<p class="font-bold text-amber-900"><i class="fa-solid fa-lightbulb mr-1"></i> Pending Accounts:</p>${lines.join('')}`;
     }
-
+ 
     function initOnboardingTeacherSems() {
       const grid = document.getElementById('ob-teacher-sems-grid');
       grid.innerHTML = SEMESTERS.map(sem => `
@@ -1423,7 +1426,7 @@ tailwind.config = {
         showToast('Account activated and profile saved!', 'success'); switchView(role === 'student' ? 'students' : 'teachers');
       } catch (error) { errBox.textContent = error.message; errBox.classList.remove('hidden'); }
     }
-
+ 
     // ---------- STUDENTS & TEACHERS TABLES ----------
     function renderStudentsTable() {
       const q = (document.getElementById('student-search').value || '').toLowerCase();
@@ -1588,7 +1591,7 @@ tailwind.config = {
         await refreshBackendState(); closeEditModal(); renderAll(); showToast('Account updated in the database!', 'success');
       } catch (error) { showToast(error.message, 'error'); }
     }
-
+ 
     function openDeleteModal(role, id, email) {
       deleteTarget = { role, id };
       document.getElementById('delete-modal-text').textContent = `Are you sure you want to remove ${email}?`;
@@ -1614,7 +1617,7 @@ tailwind.config = {
         await refreshBackendState(); closeDeleteModal(); renderAll(); showToast('Account deleted from the database.', 'info');
       } catch (error) { showToast(error.message, 'error'); }
     }
-
+ 
     // ---------- REPORTS & CSV EXPORT ----------
     function getFilteredReports() {
       const d = document.getElementById('report-date-filter').value;
@@ -1657,7 +1660,7 @@ tailwind.config = {
         await refreshBackendState(); renderAll(); showToast('Attendance status updated.', 'info');
       } catch (error) { showToast(error.message, 'error'); await refreshBackendState(); renderReportsTable(); }
     }
-
+ 
     function clearReportFilters() {
       document.getElementById('report-date-filter').value = '';
       document.getElementById('report-sem-filter').value = '';
@@ -1720,6 +1723,12 @@ function refreshReportFilters() {
   renderReportsTable();
 }
  
+function signOutAdmin() {
+  localStorage.removeItem('jwt_token');
+  localStorage.removeItem('user_info');
+  window.location.replace('login.html');
+}
+ 
 ['click', 'change', 'input', 'submit', 'keyup', 'keydown'].forEach((type) => {
   document.addEventListener(type, (event) => {
     const el = event.target.closest(`[data-${type}]`);
@@ -1740,3 +1749,4 @@ function refreshReportFilters() {
 </script>
 </body>
 </html>
+ 
