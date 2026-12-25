@@ -32,3 +32,5 @@
     }
   
  
+/* Phones: readable text and easy tapping (16px also stops iPhone zoom) */
+@media (max-width:640px){input:not([type=checkbox]):not([type=radio]),select,textarea{font-size:16px!important;min-height:44px}}
