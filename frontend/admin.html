@@ -1135,6 +1135,15 @@ tailwind.config = {
       new QRCode(box, { text: scanUrl.toString(), width: 196, height: 196, colorDark: '#0f172a', colorLight: '#ffffff', correctLevel: QRCode.CorrectLevel.H });
     }
  
+    async function getClassLocation() {
+      try {
+        const { coords } = await new Promise((resolve, reject) => navigator.geolocation.getCurrentPosition(resolve, reject, { enableHighAccuracy: true, timeout: 10000 }));
+        return { latitude: coords.latitude, longitude: coords.longitude, accuracy: coords.accuracy };
+      } catch (error) {
+        return confirm('Could not get your location. Start without the location check?') ? {} : null;
+      }
+    }
+
     async function startQRSession() {
       if (qrSession.timerId) clearInterval(qrSession.timerId);
       qrSession.semester = document.getElementById('qr-sem-select').value;
@@ -1144,7 +1153,9 @@ tailwind.config = {
       const course = state.courses.find(item => semesterLabel(item.semester) === qrSession.semester && item.name === qrSession.subject);
       if (!course) { showToast('Create this course in the system before starting QR attendance.', 'error'); return; }
       let session;
-      try { session = await apiPost('/api/attendance/sessions', { courseId: course.id, title: `${qrSession.semester} — ${qrSession.subject}`, durationMinutes: 30 }); }
+      const place = await getClassLocation();
+      if (!place) return;
+      try { session = await apiPost('/api/attendance/sessions', { courseId: course.id, title: `${qrSession.semester} — ${qrSession.subject}`, durationMinutes: 30, ...place }); }
       catch (error) { showToast(error.message, 'error'); return; }
       qrSession.id = session.id; qrSession.active = true; qrSession.paused = false; qrSession.rosterMap = {};
       const semStudents = state.students.filter(student => student.status === 'Active' && student.semester === qrSession.semester);

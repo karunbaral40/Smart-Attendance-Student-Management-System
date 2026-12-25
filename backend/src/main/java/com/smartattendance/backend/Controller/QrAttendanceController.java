@@ -46,7 +46,8 @@ public class QrAttendanceController {
         AttendanceSession session = AttendanceSession.builder().course(course).createdBy(teacher)
                 .title(request.title() == null || request.title().isBlank() ? "Class attendance" : request.title().trim())
                 .sessionDate(LocalDate.now()).qrTokenHash(hash(raw)).expiresAt(Instant.now().plusSeconds(duration * 60L))
-                .active(true).createdAt(Instant.now()).build();
+                .active(true).createdAt(Instant.now())
+                .latitude(request.latitude()).longitude(request.longitude()).accuracy(request.accuracy()).build();
         sessions.save(session);
         return response(session, raw);
     }
@@ -58,6 +59,7 @@ public class QrAttendanceController {
         String token = body.getOrDefault("token", "").trim();
         AttendanceSession session = sessions.findByQrTokenHash(hash(token)).orElseThrow(() -> new InvalidOperationException("Invalid attendance QR code"));
         if (!session.isActive() || session.isExpired()) throw new InvalidOperationException("This attendance session has expired or ended");
+        checkLocation(session, body);
         User studentUser = users.findByUsername(auth.getName()).orElseThrow();
         Student student = students.findByEmailIgnoreCase(studentUser.getEmail()).orElseThrow(() -> new InvalidOperationException("Student profile not found"));
         Enrollment enrollment = enrollments.findByStudentId(student.getId()).stream()
@@ -111,6 +113,28 @@ public class QrAttendanceController {
         List<Enrollment> roster = enrollments.findByCourseId(session.getCourse().getId());
         long present = roster.stream().filter(e -> attendance.existsByEnrollmentAndAttendanceDate(e, session.getSessionDate())).count();
         return Map.of("sessionId", id, "present", present, "roster", roster.size(), "active", session.isActive() && !session.isExpired());
+    }
+
+    private void checkLocation(AttendanceSession session, Map<String, String> body) {
+        if (session.getLatitude() == null || session.getLongitude() == null) return;
+        double lat, lng, acc;
+        try {
+            lat = Double.parseDouble(body.get("latitude"));
+            lng = Double.parseDouble(body.get("longitude"));
+            acc = Double.parseDouble(body.get("accuracy"));
+        } catch (NullPointerException | NumberFormatException ex) {
+            throw new InvalidOperationException("Allow location access to mark your attendance");
+        }
+        double dLat = Math.toRadians(lat - session.getLatitude());
+        double dLng = Math.toRadians(lng - session.getLongitude());
+        double a = Math.pow(Math.sin(dLat / 2), 2) + Math.cos(Math.toRadians(lat))
+                * Math.cos(Math.toRadians(session.getLatitude())) * Math.pow(Math.sin(dLng / 2), 2);
+        double metres = 2 * 6371000 * Math.asin(Math.sqrt(a));
+        // 100 m, plus some allowance for weak GPS indoors
+        double teacherError = session.getAccuracy() == null ? 0 : Math.min(session.getAccuracy(), 100);
+        double allowed = 100 + teacherError + Math.max(0, Math.min(acc, 100));
+        if (!(metres <= allowed))
+            throw new InvalidOperationException("You are too far from the classroom");
     }
 
     private void markAbsentStudents(AttendanceSession session) {

@@ -8,13 +8,25 @@
   const show = (text, error = false) => { message.textContent = text; message.classList.add('visible'); message.classList.toggle('error', error); };
   if (!token) { show('This attendance link is missing its QR token. Scan the current class QR code again.', true); form.hidden = true; return; }
 
+  async function getLocation() {
+    try {
+      const { coords } = await new Promise((resolve, reject) => navigator.geolocation.getCurrentPosition(resolve, reject, { enableHighAccuracy: true, timeout: 10000 }));
+      return { latitude: String(coords.latitude), longitude: String(coords.longitude), accuracy: String(coords.accuracy) };
+    } catch { return {}; }
+  }
+
   async function verify(accessToken) {
+    const place = await getLocation();
     const response = await fetch(`${apiBase}/api/attendance/sessions/verify`, {
       method: 'POST', headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${accessToken}` },
-      body: JSON.stringify({ token })
+      body: JSON.stringify({ token, ...place })
     });
     const result = await response.json().catch(() => ({}));
-    if (!response.ok) throw new Error(result.message || 'Attendance could not be verified.');
+    if (!response.ok) {
+      // The QR code changes every few seconds, so it can expire while the student types a password
+      if (result.message === 'Invalid attendance QR code') throw new Error('This QR code has changed. Scan the new one on the screen.');
+      throw new Error(result.message || 'Attendance could not be verified.');
+    }
     form.hidden = true;
     show(`Attendance marked present for ${result.course || 'this class'} on ${result.date || 'today'}.`);
   }

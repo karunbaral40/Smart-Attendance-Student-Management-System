@@ -992,6 +992,15 @@
       new QRCode(box, { text: scanUrl.toString(), width: 196, height: 196, colorDark: '#0f172a', colorLight: '#ffffff', correctLevel: QRCode.CorrectLevel.H });
     }
 
+    async function getClassLocation() {
+      try {
+        const { coords } = await new Promise((resolve, reject) => navigator.geolocation.getCurrentPosition(resolve, reject, { enableHighAccuracy: true, timeout: 10000 }));
+        return { latitude: coords.latitude, longitude: coords.longitude, accuracy: coords.accuracy };
+      } catch (error) {
+        return confirm('Could not get your location. Start without the location check?') ? {} : null;
+      }
+    }
+
     async function startQRSession() {
       if (qrSession.active) await stopQRSession();
       qrSession.semester = document.getElementById('qr-sem-select').value;
@@ -1002,7 +1011,9 @@
       const course = state.courses.find(item => semesterLabel(item.semester) === qrSession.semester && item.name === qrSession.subject);
       if (!course) { showToast('No assigned course is available for this semester and subject.', 'error'); return; }
       let session;
-      try { session = await apiPost('/api/attendance/sessions', { courseId: course.id, title: `${qrSession.semester} — ${qrSession.subject}`, durationMinutes: 30 }); }
+      const place = await getClassLocation();
+      if (!place) return;
+      try { session = await apiPost('/api/attendance/sessions', { courseId: course.id, title: `${qrSession.semester} — ${qrSession.subject}`, durationMinutes: 30, ...place }); }
       catch (error) { showToast(error.message, 'error'); return; }
       qrSession.id = session.id; qrSession.courseId = course.id; qrSession.active = true; qrSession.rosterMap = {};
       const enrolledStudents = state.students.filter(student => state.enrollments.some(enrollment => enrollment.studentId === student.studentId && enrollment.courseId === course.id));

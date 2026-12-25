@@ -49,6 +49,11 @@ public class AttendanceSession {
     @Column(name = "created_at", nullable = false)
     private Instant createdAt;
 
+    // Where the session was started; empty means no location check
+    private Double latitude;
+    private Double longitude;
+    private Double accuracy;
+
     public boolean isActive() {
         return !Boolean.FALSE.equals(active);
     }
