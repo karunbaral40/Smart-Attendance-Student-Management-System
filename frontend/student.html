@@ -187,6 +187,22 @@
         $('#legend-present').textContent = present;
         $('#legend-late').textContent = late;
         $('#legend-absent').textContent = absent;
+
+        const MIN_ATTENDANCE = 80; // change this to your college's minimum percentage
+        const total = Number(summary.totalClasses || 0);
+        let warning = document.getElementById('low-warning');
+        if (!warning) {
+          warning = document.createElement('div');
+          warning.id = 'low-warning';
+          warning.setAttribute('role', 'alert');
+          warning.style.cssText = 'margin:0 0 16px;padding:12px 14px;border:1px solid #fecaca;border-radius:10px;background:#fef2f2;color:#b91c1c;font-weight:600';
+          $('#metric-rate').closest('article').parentElement.before(warning);
+        }
+        warning.hidden = !(total && rate < MIN_ATTENDANCE);
+        if (!warning.hidden) {
+          const needed = Math.ceil((MIN_ATTENDANCE * total - 100 * present) / (100 - MIN_ATTENDANCE));
+          warning.textContent = `Low attendance: ${Math.round(rate * 10) / 10}% (minimum ${MIN_ATTENDANCE}%). Attend the next ${needed} classes without missing any to reach it.`;
+        }
       }
       function getFilteredHistory() {
         const query = $('#history-search').value.trim().toLowerCase();

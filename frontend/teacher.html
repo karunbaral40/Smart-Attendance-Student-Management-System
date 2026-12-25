@@ -1182,7 +1182,7 @@
             <td class="py-3 px-4 text-xs text-slate-600">${s.phone || '—'}</td>
             <td class="py-3 px-4 text-xs text-slate-600">${s.age || '—'}</td>
             <td class="py-3 px-4 text-xs text-slate-600">${s.semester}</td>
-            <td class="py-3 px-4 text-xs font-bold text-indigo-700">${sLogs.length ? pct + '%' : 'N/A'}</td>
+            <td class="py-3 px-4 text-xs font-bold ${sLogs.length && ok / sLogs.length < 0.8 ? 'text-rose-600' : 'text-indigo-700'}">${sLogs.length ? pct + '%' : 'N/A'}${sLogs.length && ok / sLogs.length < 0.8 ? ' ⚠ Low' : ''}</td>
             <td class="py-3 px-4">${statusBadge(s.status)}</td>
             <td class="py-3 px-4 text-right">
               <button data-click="openStudentHistoryModal" data-args="'${s.email}'" class="px-2.5 py-1 rounded-lg bg-indigo-50 hover:bg-indigo-100 text-indigo-700 text-xs font-semibold transition">View Logs</button>
