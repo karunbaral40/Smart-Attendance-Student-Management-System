@@ -12,7 +12,7 @@ import com.smartattendance.backend.Entity.UserRole;
 import com.smartattendance.backend.Repositery.UserRepository;
  
 @Configuration
-@Profile("local")
+@Profile({"local", "prod"})
 public class AdminSeeder {
  
     @Bean
