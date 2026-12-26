@@ -1397,6 +1397,7 @@ tailwind.config = {
       const email = document.getElementById('ob-email').value.trim().toLowerCase();
       const tempPass = document.getElementById('ob-temp-pass').value.trim();
       const phone = document.getElementById('ob-phone').value.trim();
+      const age = Number(document.getElementById('ob-age').value);
       const newPass = document.getElementById('ob-new-pass').value;
       const confirmPass = document.getElementById('ob-confirm-pass').value;
       const account = (role === 'student' ? state.students : state.teachers).find(item => item.email.toLowerCase() === email);
