@@ -12,6 +12,9 @@
   }));
   const alert = document.createElement('p'); alert.setAttribute('role', 'alert'); alert.className = 'login-alert'; alert.hidden = true;
   form.prepend(alert);
+  document.querySelector('#switchToActivateBtn')?.addEventListener('click', () => {
+    location.href = 'register.html';
+  });
   form.addEventListener('submit', async (event) => {
     event.preventDefault(); alert.hidden = true;
     const button = document.querySelector('#loginBtn'); button.disabled = true;
@@ -21,6 +24,7 @@
         body: JSON.stringify({ usernameOrEmail: document.querySelector('#usernameOrEmail').value.trim(), password: document.querySelector('#password').value, role })
       });
       const data = await response.json().catch(() => ({}));
+      if (data.code === 'ACCOUNT_NOT_ACTIVATED') { location.href = 'register.html'; return; }
       if (!response.ok) throw new Error(data.message || 'Unable to sign in. Check your details and try again.');
       localStorage.setItem('jwt_token', data.token);
       localStorage.setItem('user_info', JSON.stringify({ username: data.username, email: data.email, role: data.role, employeeId: data.employeeId || null, id: data.id || null, activated: data.activated !== false }));
