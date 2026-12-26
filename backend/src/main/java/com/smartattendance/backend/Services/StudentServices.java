@@ -1,5 +1,8 @@
 package com.smartattendance.backend.Services;
 
+import com.smartattendance.backend.Repositery.AttendanceRepository;
+import com.smartattendance.backend.Repositery.EnrollmentRepo;
+import org.springframework.transaction.annotation.Transactional;
 import com.smartattendance.backend.Dto.StudentRequestDto;
 import com.smartattendance.backend.Dto.StudentResponseDto;
 import com.smartattendance.backend.Dto.StudentProfileUpdateRequest;
@@ -16,10 +19,15 @@ import java.util.List;
 public class StudentServices {
     private final StudentMapper studentMapper;
     private final StudentRepo studentRepository;
+    private final EnrollmentRepo enrollmentRepository;
+    private final AttendanceRepository attendanceRepository;
 
-    public StudentServices(StudentMapper studentMapper, StudentRepo studentRepository) {
+    public StudentServices(StudentMapper studentMapper, StudentRepo studentRepository,
+                           EnrollmentRepo enrollmentRepository, AttendanceRepository attendanceRepository) {
         this.studentMapper = studentMapper;
         this.studentRepository = studentRepository;
+        this.enrollmentRepository = enrollmentRepository;
+        this.attendanceRepository = attendanceRepository;
     }
 
     public StudentResponseDto getStudentById(Integer id) {
@@ -93,9 +101,13 @@ public class StudentServices {
         return studentMapper.toDto(updatedStudent);
     }
 
+    @Transactional
     public void deleteStudent(Integer id) {
         Student student = studentRepository.findById(id)
                 .orElseThrow(() -> new StudentNotFoundException("Student not found with id: " + id));
+        // Remove dependent rows first, otherwise the database blocks the delete
+        attendanceRepository.deleteAll(attendanceRepository.findByEnrollmentStudentId(id));
+        enrollmentRepository.deleteAll(enrollmentRepository.findByStudentId(id));
         studentRepository.delete(student);
     }
 }
