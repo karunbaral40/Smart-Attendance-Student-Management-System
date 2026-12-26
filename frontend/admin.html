@@ -877,7 +877,7 @@ tailwind.config = {
         window.location.replace('login.html');
         throw new Error('Your admin session expired or does not have permission. Please sign in again.');
       }
-      if (!response.ok) throw new Error(data?.message || `Request failed (${response.status})`);
+      if (!response.ok) throw new Error(Object.values(data?.details || {}).join('. ') || data?.message || `Request failed (${response.status})`);
       return data;
     }
     const apiGet = path => apiRequest(path);
