@@ -43,6 +43,7 @@
   <script src="js/loading.js"></script>
 </head>
 <body class="bg-slate-50 text-slate-900 antialiased overflow-x-hidden">
+  <div id="toast-container" class="fixed bottom-5 right-5 z-[60] flex flex-col gap-2 max-w-sm px-4 pointer-events-none"></div>
 
   <!-- Mobile Drawer Backdrop -->
   <div id="sidebar-backdrop" data-click="toggleMobileSidebar" data-args="false" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-30 hidden lg:hidden"></div>
@@ -801,9 +802,9 @@
       document.getElementById('sidebar-teacher-name').textContent = displayName;
       document.getElementById('sidebar-teacher-sems').textContent = (t.teachingSemesters || []).map(s => s.replace(' Semester', '')).join(', ') || 'TU BCA 2074';
  
-      document.getElementById('header-teacher-name').textContent = displayName;
+      (document.getElementById('header-teacher-name') || document.createElement('div')).textContent = displayName;
       document.getElementById('header-teacher-email').textContent = t.email;
-      document.getElementById('header-teacher-badges').innerHTML = [
+      (document.getElementById('header-teacher-badges') || document.createElement('div')).innerHTML = [
         ...(t.teachingSemesters || []).map(s => `<span class="px-2 py-0.5 rounded-full text-[10px] font-semibold bg-indigo-50 text-indigo-700 border border-indigo-100">${s}</span>`),
         ...(t.subjects || []).slice(0, 3).map(sub => `<span class="px-2 py-0.5 rounded-full text-[10px] font-semibold bg-slate-100 text-slate-700">${getCourseMeta(sub).code}</span>`)
       ].join('');
@@ -885,7 +886,7 @@
       document.getElementById('kpi-sem-count').textContent = `${(t.teachingSemesters || []).length} semesters`;
       document.getElementById('kpi-rate').textContent = `${rate}%`;
       document.getElementById('kpi-subjects').textContent = `${(t.subjects || []).length} subjects`;
-      document.getElementById('kpi-sessions').textContent = (state.activeSessions?.length || 0) + (qrSession.active && !(state.activeSessions || []).some(session => session.id === qrSession.id) ? 1 : 0);
+      (document.getElementById('kpi-sessions') || document.createElement('div')).textContent = (state.activeSessions?.length || 0) + (qrSession.active && !(state.activeSessions || []).some(session => session.id === qrSession.id) ? 1 : 0);
       document.getElementById('kpi-today').textContent = todayLogs.length;
  
       const pill = document.getElementById('kpi-session-pill');
@@ -898,7 +899,7 @@
     function renderTodaySchedule() {
       const t = getCurrentTeacher();
       const subs = t.subjects || [];
-      const el = document.getElementById('today-schedule-list');
+      const el = document.getElementById('today-schedule-list'); if (!el) return;
       if (!subs.length) {
         el.innerHTML = `<p class="text-xs text-slate-400 py-6 text-center">No subjects assigned yet.</p>`;
         return;
@@ -949,7 +950,8 @@
     }
  
     function initTrendChart() {
-      trendChart = new Chart(document.getElementById('trendChart').getContext('2d'), {
+      const canvas = document.getElementById('trendChart'); if (!canvas) return;
+      trendChart = new Chart(canvas.getContext('2d'), {
         type: 'bar',
         data: {
           labels: ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Today'],
@@ -1304,7 +1306,7 @@
     function renderSubjectsView() {
       const t = getCurrentTeacher();
       const subs = t.subjects || [];
-      const grid = document.getElementById('assigned-subjects-grid');
+      const grid = document.getElementById('assigned-subjects-grid'); if (!grid) return;
       grid.innerHTML = subs.length
         ? subs.map(s => {
             const meta = getCourseMeta(s);
@@ -1440,7 +1442,7 @@
       const t = document.createElement('div');
       t.className = `pointer-events-auto flex items-center gap-2 px-4 py-3 rounded-xl shadow-lg text-sm font-medium fade-in ${colors[type] || colors.info}`;
       t.innerHTML = `<span>${msg}</span>`;
-      document.getElementById('toast-container').appendChild(t);
+      (document.getElementById('toast-container') || document.body).appendChild(t);
       setTimeout(() => {
         t.style.opacity = '0';
         t.style.transition = 'opacity 0.3s';
