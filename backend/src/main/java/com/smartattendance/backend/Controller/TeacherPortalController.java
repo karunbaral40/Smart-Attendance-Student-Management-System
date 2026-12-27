@@ -5,6 +5,7 @@ import com.smartattendance.backend.Entity.*;
 import com.smartattendance.backend.Exception.UserNotFoundException;
 import com.smartattendance.backend.Repositery.*;
 import com.smartattendance.backend.Services.AttendanceService;
+import com.smartattendance.backend.Services.SemesterEnrollmentService;
 import com.smartattendance.backend.mapper.*;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
@@ -46,6 +47,7 @@ public class TeacherPortalController {
     private final AttendanceMapper attendanceMapper;
     private final UserMapper userMapper;
     private final AttendanceService attendanceService;
+    private final SemesterEnrollmentService semesterEnrollment;
 
     @GetMapping
     @Transactional(readOnly = true)
@@ -124,7 +126,9 @@ public class TeacherPortalController {
                 course.setSemester(semester);
             }
             course.setTeacher(teacher);
-            savedCourses.add(courses.save(course));
+            Course savedCourse = courses.save(course);
+            semesterEnrollment.enrollCourse(savedCourse);
+            savedCourses.add(savedCourse);
         }
         return savedCourses.stream().map(courseMapper::toDto).toList();
     }
