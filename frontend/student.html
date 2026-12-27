@@ -85,7 +85,7 @@
           <section class="checkin-card">
             <div class="checkin-icon">▦</div>
             <div><h2>Checking in to class</h2><p>When your teacher starts attendance, scan the live class QR code with your phone camera. Sign in with your student account if asked. Each class can be recorded once.</p></div>
-            <span class="checkin-badge">STUDENT CHECK-IN</span>
+            <button type="button" class="button button-primary" id="open-scanner" style="margin-left:auto;flex:none">Scan class QR</button>
           </section>
         </section>
 
@@ -125,6 +125,15 @@
     </div>
   </div>
   <div class="sidebar-backdrop" id="sidebar-backdrop" hidden></div>
+  <div class="modal-backdrop" id="scanner-modal" hidden>
+    <section class="help-modal" role="dialog" aria-modal="true" aria-labelledby="scanner-title">
+      <button type="button" class="modal-close" id="close-scanner" aria-label="Close scanner">×</button>
+      <p class="eyebrow">CLASS ATTENDANCE</p><h2 id="scanner-title">Scan class QR</h2>
+      <video id="scanner-video" playsinline muted style="width:100%;aspect-ratio:1;object-fit:cover;border-radius:9px;background:#111a2e;margin-top:14px"></video>
+      <p class="modal-note" id="scanner-message" role="status"></p>
+    </section>
+  </div>
+
   <div class="modal-backdrop" id="checkin-modal" hidden>
     <section class="help-modal" role="dialog" aria-modal="true" aria-labelledby="checkin-title">
       <button class="modal-close" data-action="close-checkin-help" aria-label="Close">×</button>
@@ -268,5 +277,7 @@
       loadPortal();
     })();
   </script>
+  <script src="https://cdn.jsdelivr.net/npm/jsqr@1.4.0/dist/jsQR.js"></script>
+  <script src="js/student-scanner.js"></script>
 </body>
 </html>
