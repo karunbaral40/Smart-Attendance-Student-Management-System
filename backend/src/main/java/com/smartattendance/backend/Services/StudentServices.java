@@ -22,8 +22,10 @@ public class StudentServices {
     private final EnrollmentRepo enrollmentRepository;
     private final AttendanceRepository attendanceRepository;
 
+    private final SemesterEnrollmentService semesterEnrollment;
     public StudentServices(StudentMapper studentMapper, StudentRepo studentRepository,
-                           EnrollmentRepo enrollmentRepository, AttendanceRepository attendanceRepository) {
+                           EnrollmentRepo enrollmentRepository, AttendanceRepository attendanceRepository, SemesterEnrollmentService semesterEnrollment) {
+        this.semesterEnrollment = semesterEnrollment;
         this.studentMapper = studentMapper;
         this.studentRepository = studentRepository;
         this.enrollmentRepository = enrollmentRepository;
@@ -74,6 +76,7 @@ public class StudentServices {
         Student student = studentMapper.toEntity(studentRequestDto);
         student.setStudentCode("STU-" + java.util.UUID.randomUUID().toString().substring(0, 8).toUpperCase());
         Student savedStudent = studentRepository.save(student);
+        semesterEnrollment.enrollStudent(savedStudent);
         return studentMapper.toDto(savedStudent);
     }
 
@@ -98,6 +101,7 @@ public class StudentServices {
         }
 
         Student updatedStudent = studentRepository.save(existingStudent);
+        semesterEnrollment.enrollStudent(updatedStudent);
         return studentMapper.toDto(updatedStudent);
     }
 

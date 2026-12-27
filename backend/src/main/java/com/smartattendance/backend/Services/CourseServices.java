@@ -19,7 +19,9 @@ public class CourseServices {
     private final CourseMapper courseMapper;
     private final UserRepository userRepository;
 
-    public CourseServices(CourseRepo courseRepo, CourseMapper courseMapper, UserRepository userRepository) {
+    private final SemesterEnrollmentService semesterEnrollment;
+    public CourseServices(CourseRepo courseRepo, CourseMapper courseMapper, UserRepository userRepository, SemesterEnrollmentService semesterEnrollment) {
+        this.semesterEnrollment = semesterEnrollment;
         this.courseRepo = courseRepo;
         this.courseMapper = courseMapper;
         this.userRepository = userRepository;
@@ -45,6 +47,7 @@ public class CourseServices {
         Course course = courseMapper.toEntity(courseRequestDto);
         assign(course, courseRequestDto.getTeacherId());
         Course savedCourse = courseRepo.save(course);
+        semesterEnrollment.enrollCourse(savedCourse);
         return courseMapper.toDto(savedCourse);
     }
 
@@ -61,6 +64,7 @@ public class CourseServices {
         assign(existingCourse, courseRequestDto.getTeacherId());
 
         Course updatedCourse = courseRepo.save(existingCourse);
+        semesterEnrollment.enrollCourse(updatedCourse);
         return courseMapper.toDto(updatedCourse);
     }
 
